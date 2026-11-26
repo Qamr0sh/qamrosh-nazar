@@ -430,8 +430,8 @@ export default function Hero() {
                       <div className="text-[10px] text-slate-400 font-inter">Offline Habit Tracker</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold font-space-grotesk px-2 py-0.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/20 text-[#D4AF37]">
-                    <span>Play Store Live</span>
+                  <div className="flex items-center gap-1 text-[10px] font-bold font-space-grotesk px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                    <span>iOS &amp; Android</span>
                   </div>
                 </Link>
               </div>
@@ -664,12 +664,21 @@ export default function Hero() {
                         <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-slate-300 font-medium">
                           Offline First
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-300 font-medium">
-                          iOS in review
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-medium">
+                          iOS &amp; Android Live
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2">
+                        <a
+                          href="https://apps.apple.com/pk/app/atomic-habit-tracker-routine/id6819378517"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white text-white hover:text-black transition-all"
+                          title="Download on Apple App Store"
+                        >
+                          <PlatformIcons.apple className="w-3.5 h-3.5" />
+                        </a>
                         <a
                           href="https://play.google.com/store/apps/details?id=online.qamrosh.atomicclock"
                           target="_blank"

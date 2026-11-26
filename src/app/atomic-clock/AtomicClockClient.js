@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 const playStoreUrl = 'https://play.google.com/store/apps/details?id=online.qamrosh.atomicclock';
+const appStoreUrl = 'https://apps.apple.com/pk/app/atomic-habit-tracker-routine/id6819378517';
 
 const screensData = [
     {
@@ -72,12 +73,12 @@ const faqsData = [
         answer: 'Yes. 100% of your routines, progress logs, and history are stored strictly on your local device in an encrypted SQLite database. We do not require accounts, logins, or tracking servers.'
     },
     {
-        question: 'When will the Apple App Store (iOS) version be available?',
-        answer: 'The iOS version of Atomic Clock has been submitted to Apple App Store Connect and is currently under active review. It will be available for iPhone users in the App Store very soon.'
+        question: 'Is Atomic Clock available on iOS and Android?',
+        answer: 'Yes! Atomic Clock is officially available globally on both the Apple App Store (for iPhone) and Google Play Store (for Android).'
     },
     {
         question: 'How do subscriptions and the Lifetime license work?',
-        answer: 'We offer Monthly ($0.99), Annual ($9.99), and Lifetime ($29.99) tiers managed securely through RevenueCat and processed by the Google Play Store billing platform.'
+        answer: 'We offer Monthly ($0.99), Annual ($9.99), and Lifetime ($29.99) tiers managed securely through RevenueCat and processed by the Apple App Store and Google Play Store billing platforms.'
     }
 ];
 
@@ -124,18 +125,18 @@ export default function AtomicClockClient() {
                         <Link href="#gallery" className="text-sm font-semibold text-slate-400 hover:text-[#D4AF37] transition-all hidden md:block">Screenshots</Link>
                         <Link href="#features" className="text-sm font-semibold text-slate-400 hover:text-[#D4AF37] transition-all hidden sm:block">Features</Link>
                         
-                        {/* App Store In Review Pill */}
-                        <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs" title="Apple App Store version is currently in review">
+                        {/* Apple App Store Action */}
+                        <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/30 text-white text-xs font-semibold hover:bg-white/10 transition-all cursor-pointer">
                             <AppleIcon className="w-3.5 h-3.5 text-white" />
-                            <span className="text-[11px] text-amber-300 font-medium">App Store In Review</span>
-                        </div>
+                            <span>App Store</span>
+                        </a>
 
                         {/* Google Play Action */}
                         <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="relative group">
                             <div className="absolute -inset-0.5 bg-gradient-to-r from-[#D4AF37] to-[#BC13FE] rounded-full blur opacity-70 group-hover:opacity-100 transition duration-1000"></div>
                             <button className="relative bg-[#03050B] text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border border-white/10 hover:border-white/20 cursor-pointer flex items-center gap-1.5">
                                 <GooglePlayIcon className="w-3.5 h-3.5" />
-                                <span>Get on Play Store</span>
+                                <span>Google Play</span>
                             </button>
                         </a>
                     </div>
@@ -162,6 +163,18 @@ export default function AtomicClockClient() {
 
                         {/* Dual Action / Availability Badges */}
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            {/* Apple App Store Live Button */}
+                            <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="group relative w-full sm:w-auto">
+                                <div className="absolute -inset-1 bg-gradient-to-r from-white/30 to-[#BC13FE]/30 rounded-2xl blur opacity-30 group-hover:opacity-75 transition duration-500"></div>
+                                <div className="relative flex items-center justify-center gap-3 px-8 py-3.5 bg-white text-slate-950 rounded-xl font-space-grotesk font-extrabold text-sm sm:text-base transition-all hover:bg-slate-200 cursor-pointer shadow-lg">
+                                    <AppleIcon className="w-5 h-5 text-slate-950" />
+                                    <div className="text-left leading-tight">
+                                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-600">Download on the</div>
+                                        <div className="font-bold">App Store</div>
+                                    </div>
+                                </div>
+                            </a>
+
                             {/* Google Play Live Button */}
                             <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="group relative w-full sm:w-auto">
                                 <div className="absolute -inset-1.5 bg-gradient-to-r from-[#D4AF37] to-[#BC13FE] rounded-2xl blur opacity-40 group-hover:opacity-80 transition duration-1000"></div>
@@ -173,21 +186,6 @@ export default function AtomicClockClient() {
                                     </div>
                                 </div>
                             </a>
-
-                            {/* Apple App Store In-Review Notice Badge */}
-                            <div className="relative flex items-center justify-center gap-3 px-7 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-slate-300 font-space-grotesk font-medium text-sm backdrop-blur-md cursor-default w-full sm:w-auto">
-                                <AppleIcon className="w-5 h-5 text-white" />
-                                <div className="text-left leading-tight">
-                                    <div className="text-[10px] uppercase tracking-wider text-slate-400">Apple App Store</div>
-                                    <div className="text-white font-bold flex items-center gap-2">
-                                        <span>iOS Release</span>
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                                            In Review • Soon
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
@@ -375,7 +373,7 @@ export default function AtomicClockClient() {
                         </div>
                         <h2 className="text-3xl md:text-5xl font-black font-space-grotesk text-white">Upgrade Your Identity</h2>
                         <p className="text-slate-400 mt-2 font-light text-sm">
-                            Google Play Store live now • Apple App Store edition currently under review and releasing soon.
+                            Officially live worldwide on both the Apple App Store and Google Play Store.
                         </p>
 
                         {/* Billing Switcher */}
@@ -436,10 +434,16 @@ export default function AtomicClockClient() {
                                 </ul>
                             </div>
 
-                            <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3.5 mt-8 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl border border-white/10 transition-all font-space-grotesk text-center text-xs cursor-pointer flex items-center justify-center gap-2">
-                                <GooglePlayIcon className="w-4 h-4" />
-                                <span>Start Tracking on Google Play</span>
-                            </a>
+                            <div className="flex flex-col sm:flex-row gap-2 mt-8">
+                                <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 bg-white text-slate-950 hover:bg-slate-200 font-bold rounded-xl transition-all font-space-grotesk text-center text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+                                    <AppleIcon className="w-4 h-4 text-slate-950" />
+                                    <span>App Store</span>
+                                </a>
+                                <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 bg-white/10 hover:bg-white/15 text-white font-bold rounded-xl border border-white/10 transition-all font-space-grotesk text-center text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                                    <GooglePlayIcon className="w-4 h-4" />
+                                    <span>Google Play</span>
+                                </a>
+                            </div>
                         </div>
 
                         {/* Premium Card */}
@@ -474,10 +478,16 @@ export default function AtomicClockClient() {
                                 </ul>
                             </div>
 
-                            <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3.5 mt-8 bg-[#D4AF37] text-slate-950 font-space-grotesk font-extrabold rounded-xl hover:bg-white transition-all text-center text-xs cursor-pointer shadow-lg flex items-center justify-center gap-2">
-                                <GooglePlayIcon className="w-4 h-4 text-slate-950" />
-                                <span>Unlock Premium on Google Play</span>
-                            </a>
+                            <div className="flex flex-col sm:flex-row gap-2 mt-8">
+                                <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 bg-white text-slate-950 hover:bg-slate-200 font-bold rounded-xl transition-all font-space-grotesk text-center text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-md">
+                                    <AppleIcon className="w-4 h-4 text-slate-950" />
+                                    <span>Unlock iOS</span>
+                                </a>
+                                <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 bg-[#D4AF37] text-slate-950 font-space-grotesk font-extrabold rounded-xl hover:bg-white transition-all text-center text-xs cursor-pointer shadow-lg flex items-center justify-center gap-1.5">
+                                    <GooglePlayIcon className="w-4 h-4 text-slate-950" />
+                                    <span>Unlock Android</span>
+                                </a>
+                            </div>
                         </div>
 
                     </div>
@@ -549,13 +559,12 @@ export default function AtomicClockClient() {
                             </p>
 
                             <div className="flex items-center gap-3 pt-2">
+                                <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-white/40 transition-all">
+                                    <AppleIcon className="w-3.5 h-3.5" /> App Store
+                                </a>
                                 <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-[#D4AF37] px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-[#D4AF37]/40 transition-all">
                                     <GooglePlayIcon className="w-3.5 h-3.5" /> Google Play
                                 </a>
-                                <span className="flex items-center gap-1.5 text-xs text-slate-400 px-3 py-1.5 rounded-lg bg-white/[0.02] border border-white/5">
-                                    <AppleIcon className="w-3.5 h-3.5 text-slate-400" />
-                                    <span>iOS In Review</span>
-                                </span>
                             </div>
                         </div>
                         <div>

@@ -168,8 +168,8 @@ export default function AtomicClockTraderStatus() {
 
                             <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
                                 <div className="text-slate-400 uppercase tracking-wider font-semibold">Store Identifiers</div>
-                                <div className="text-white font-mono text-xs">online.qamrosh.atomicclock</div>
-                                <div className="text-slate-400">Google Play Store • iOS Edition (In Review)</div>
+                                <div className="text-white font-mono text-xs">online.qamrosh.atomicclock • Apple ID: 6819378517</div>
+                                <div className="text-emerald-400 font-medium">Google Play Store • Apple App Store (Live)</div>
                             </div>
                         </div>
                     </section>
