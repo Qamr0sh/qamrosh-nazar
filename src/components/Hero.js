@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Smartphone, Cpu, Globe, Layers, Pause, Play, ArrowUpRight } from 'lucide-react';
 import ParticleCanvas from './ParticleCanvas';
 import Hero3DCanvas from './Hero3DCanvas';
 import { Reveal, GlowCard, Magnetic, Typewriter } from '@/lib/animatorlib';
@@ -275,7 +276,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-8 pt-24 pb-12 overflow-hidden bg-[var(--background)]"
+      className="relative min-h-[100dvh] flex flex-col justify-center px-4 sm:px-6 lg:px-10 pt-24 pb-10 overflow-x-clip bg-[var(--background)]"
     >
       {/* Dynamic Particle Canvas Backdrop */}
       <div className="absolute inset-0 opacity-40 pointer-events-auto">
@@ -285,73 +286,58 @@ export default function Hero() {
       {/* Architectural Grid Overlay */}
       <div className="absolute inset-0 hero-grid opacity-25 pointer-events-none" />
 
-      {/* Ambient Glow Orbs */}
-      <div className="absolute top-1/4 right-1/3 w-[500px] h-[500px] rounded-full bg-emerald-500/[0.04] blur-3xl pointer-events-none animate-ambientPulse" />
-      <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] rounded-full bg-[#93A5D5]/[0.04] blur-3xl pointer-events-none animate-ambientPulse delay-300" />
-      <div className="absolute top-1/2 right-10 w-[450px] h-[450px] rounded-full bg-[#BC13FE]/[0.03] blur-3xl pointer-events-none" />
+      {/* Subtle Atmospheric Radial Bloom (Static, Non-Animated) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 72% 45%, rgba(16, 185, 129, 0.06) 0%, transparent 48%), radial-gradient(circle at 22% 75%, rgba(147, 165, 213, 0.05) 0%, transparent 45%)',
+        }}
+      />
 
-      {/* Main Content Grid Wrapper */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center my-auto pt-6 pb-12">
+      {/* Main Content Grid Wrapper (Stage Posture) */}
+      <div className="relative z-10 max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center my-auto py-4">
 
-        {/* LEFT COLUMN: Main Text, Bio, Live Pills & CTAs */}
-        <div className="lg:col-span-7 space-y-7">
+        {/* LEFT COLUMN: Headline, One-Sentence Summary, Primary Actions & Stats */}
+        <div className="lg:col-span-7 space-y-6 min-w-0">
 
-          {/* Availability & Universal Tag Pill */}
-          <Reveal direction="down" delay={0.05} duration={0.5}>
+          {/* Identity & Quick Handle Row (Sentence case, no eyebrow) */}
+          <Reveal direction="down" delay={0.05} duration={0.45}>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-md hover:border-white/25 hover:bg-white/[0.06] transition-all duration-300 group shadow-lg"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-pill)] bg-[var(--surface-glass)] hover:border-[var(--border-pill-hover)] hover:bg-[var(--surface-glass-hover)] transition-colors duration-200 text-xs font-inter font-medium text-[var(--text-pill)] hover:text-[var(--text-primary)]"
               >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400/60" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
-                <span className="text-xs font-space-grotesk font-semibold tracking-wider text-slate-300 uppercase group-hover:text-white transition-colors">
-                  Available for collaboration
-                </span>
-                <svg className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                </svg>
+                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span>Open for contracts &amp; collaborations</span>
               </a>
 
-              {/* Universal Handle Fast-Copy Badge */}
               <button
+                type="button"
                 onClick={handleCopyUniversal}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all duration-300 cursor-pointer shadow-sm hover:scale-105 group"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-colors duration-200 cursor-pointer text-xs font-inter font-medium text-[var(--text-pill)] hover:text-[var(--text-primary)]"
                 style={{
-                  borderColor: `${activePlatform.accentColor}55`,
+                  borderColor: `${activePlatform.accentColor}45`,
                   background: activePlatform.bgGlow,
                 }}
                 title="Click to copy universal handle @qamr0sh"
               >
-                <span className="text-xs font-space-grotesk font-semibold text-slate-300 group-hover:text-white transition-colors">
+                <span>
                   {universalCopied ? (
-                    <span className="text-emerald-300 font-bold">✓ Copied @qamr0sh!</span>
+                    <span className="text-emerald-300 font-semibold">Copied @qamr0sh</span>
                   ) : (
                     <>
-                      Universal Handle:{' '}
-                      <span
-                        className="font-bold font-space-grotesk inline-block"
-                        style={{
-                          backgroundImage: activePlatform.gradient,
-                          backgroundSize: '200% auto',
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                          animation: 'textShimmer 3s linear infinite',
-                        }}
-                      >
-                        @qamr0sh
-                      </span>
+                      Handle: <span className="font-semibold text-[var(--text-primary)]">@qamr0sh</span>
                     </>
                   )}
                 </span>
                 <svg
-                  className="w-3 h-3 transition-colors opacity-80"
+                  className="w-3.5 h-3.5 opacity-80"
                   style={{ color: activePlatform.accentColor }}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
@@ -359,95 +345,35 @@ export default function Hero() {
             </div>
           </Reveal>
 
-          {/* Headline */}
-          <div className="space-y-3">
-            <Reveal direction="up" delay={0.15} duration={0.6}>
-              <p className="font-space-grotesk font-semibold text-lg sm:text-xl text-slate-300">
-                Hi, I&apos;m <span className="text-white font-bold tracking-wide">Qamrosh Nazar</span> 👋
-              </p>
-            </Reveal>
-
-            <Reveal direction="up" delay={0.25} duration={0.6}>
-              <h1 className="font-space-grotesk font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.12]">
-                <Typewriter phrases={dynamicRoles} className="text-white drop-shadow-sm" cursorClassName="bg-emerald-400" />
+          {/* Headline + One-Sentence Lede */}
+          <div className="space-y-4">
+            <Reveal direction="up" delay={0.12} duration={0.55}>
+              <h1 className="font-space-grotesk font-bold text-4xl sm:text-5xl lg:text-[3.35rem] tracking-tight text-[var(--text-primary)] leading-[1.08] break-words min-w-0">
+                Qamrosh Nazar —{' '}
+                <span className="block mt-1">
+                  <Typewriter phrases={dynamicRoles} className="text-[var(--text-primary)]" cursorClassName="bg-emerald-400" />
+                </span>
               </h1>
             </Reveal>
 
-            <Reveal direction="up" delay={0.35} duration={0.6}>
-              <p className="font-inter text-base sm:text-lg text-slate-400 max-w-2xl font-normal leading-relaxed">
-                Specialized in engineering robust <strong className="text-white font-semibold">Flutter mobile systems</strong>,
-                production <strong className="text-white font-semibold">IoT &amp; embedded hardware solutions</strong>, and modern full-stack web applications.
+            <Reveal direction="up" delay={0.22} duration={0.55}>
+              <p className="font-inter text-base sm:text-lg text-[var(--text-secondary)] max-w-[58ch] font-normal leading-relaxed">
+                Engineering production <strong className="text-[var(--text-primary)] font-semibold">Flutter mobile apps</strong>,{' '}
+                <strong className="text-[var(--text-primary)] font-semibold">embedded IoT hardware</strong>, and full-stack web systems.
               </p>
             </Reveal>
           </div>
 
-          {/* Shipped Productions Quick Bar */}
-          <Reveal direction="up" delay={0.4} duration={0.6}>
-            <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-space-grotesk uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Featured Live Flagships
-                </span>
-                <span className="text-[10px] font-space-grotesk text-slate-500 font-semibold">Tap to view</span>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {/* As-Salah Pill Link */}
-                <Link
-                  href="/as-salah"
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-[#93A5D5]/40 transition-all group cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-[#152542] ring-1 ring-white/15 p-0.5 flex-shrink-0">
-                      <Image src="/as-salah/logo.png" alt="As-Salah" fill className="object-contain" />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-xs font-space-grotesk font-bold text-white group-hover:text-[#93A5D5] transition-colors leading-tight">
-                        As-Salah
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-inter">Quran &amp; Prayer Times</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold font-space-grotesk px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                    <span>iOS &amp; Android</span>
-                  </div>
-                </Link>
-
-                {/* Atomic Clock Pill Link */}
-                <Link
-                  href="/atomic-clock"
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-[#D4AF37]/40 transition-all group cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-slate-900 ring-1 ring-white/15 p-0.5 flex-shrink-0">
-                      <Image src="/atomic_clock/logos/logos with varient/dark_mode_logo.png" alt="Atomic Clock" fill className="object-contain" />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-xs font-space-grotesk font-bold text-white group-hover:text-[#D4AF37] transition-colors leading-tight">
-                        Atomic Clock
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-inter">Offline Habit Tracker</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-[10px] font-bold font-space-grotesk px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                    <span>iOS &amp; Android</span>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-
           {/* Primary Action Buttons */}
-          <Reveal direction="up" delay={0.45} duration={0.6}>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+          <Reveal direction="up" delay={0.32} duration={0.55}>
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Magnetic strength={0.2}>
                 <a
                   href="#projects"
-                  className="px-7 py-3.5 rounded-xl font-space-grotesk font-bold text-sm bg-white text-slate-950 hover:bg-slate-200 transition-all duration-200 shadow-xl hover:shadow-2xl flex items-center gap-2 group"
+                  className="px-6 py-3.5 rounded-xl font-space-grotesk font-bold text-sm bg-[var(--text-primary)] text-slate-950 hover:bg-slate-200 transition-colors duration-200 shadow-lg flex items-center gap-2 group"
                 >
-                  Explore All Projects
-                  <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span>Explore Projects</span>
+                  <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7-7 7M3 12h18" />
                   </svg>
                 </a>
@@ -456,102 +382,132 @@ export default function Hero() {
               <Magnetic strength={0.2}>
                 <a
                   href="#contact"
-                  className="px-7 py-3.5 rounded-xl font-space-grotesk font-semibold text-sm border border-white/15 bg-white/[0.03] backdrop-blur-sm text-white hover:bg-white/[0.08] hover:border-white/35 transition-all duration-200 flex items-center gap-2 shadow-md"
+                  className="px-6 py-3.5 rounded-xl font-space-grotesk font-semibold text-sm border border-[var(--border-pill)] bg-[var(--surface-glass)] text-[var(--text-primary)] hover:bg-[var(--surface-glass-hover)] hover:border-[var(--border-pill-hover)] transition-colors duration-200 flex items-center gap-2"
                 >
                   Get In Touch
                 </a>
               </Magnetic>
+
+              <div className="flex items-center gap-2 pl-1">
+                <Link
+                  href="/as-salah"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:border-[#93A5D5]/50 text-xs font-inter font-medium text-[var(--text-pill)] hover:text-[#93A5D5] transition-colors"
+                >
+                  <span>As-Salah</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/atomic-clock"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:border-[#D4AF37]/50 text-xs font-inter font-medium text-[var(--text-pill)] hover:text-[#D4AF37] transition-colors"
+                >
+                  <span>Atomic Clock</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </Reveal>
 
-          {/* Stats Section */}
-          <Reveal direction="up" delay={0.55} duration={0.6}>
-            <div className="pt-6 border-t border-white/10 flex flex-wrap items-center gap-8">
+          {/* Stats Strip */}
+          <Reveal direction="up" delay={0.42} duration={0.55}>
+            <div className="pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-8">
               {stats.map((stat, i) => (
                 <div key={i} className="flex flex-col group">
-                  <span className="font-space-grotesk font-extrabold text-2xl text-white leading-none group-hover:text-emerald-400 transition-colors">
+                  <span className="font-space-grotesk font-extrabold text-2xl text-[var(--text-primary)] leading-none group-hover:text-emerald-400 transition-colors">
                     {stat.value}
                   </span>
-                  <span className="font-inter text-xs text-slate-400 mt-1">{stat.label}</span>
+                  <span className="font-inter text-xs text-[var(--text-secondary)] mt-1">{stat.label}</span>
                 </div>
               ))}
 
-              <div className="h-8 w-px bg-white/10 hidden sm:block" />
+              <div className="h-8 w-px bg-[var(--border-subtle)] hidden sm:block" />
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-space-grotesk font-medium text-slate-400">
-                  {SOCIAL_PLATFORMS.length} Active Channels
+              <div className="flex flex-col">
+                <span className="font-space-grotesk font-extrabold text-2xl text-[var(--text-primary)] leading-none">
+                  {SOCIAL_PLATFORMS.length}
                 </span>
+                <span className="font-inter text-xs text-[var(--text-secondary)] mt-1">Active Channels</span>
               </div>
             </div>
           </Reveal>
         </div>
 
         {/* RIGHT COLUMN: Interactive Executive Showcase Card (Apps / Socials / Stack) */}
-        <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end">
+        <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end min-w-0">
           {/* Ambient 3D WebGL Canvas Layer (Centered Backdrop) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden">
-            <div className="w-full h-full max-w-[420px] max-h-[420px] opacity-40 blur-[1px]">
+            <div className="w-full h-full max-w-[420px] max-h-[420px] opacity-35">
               <Hero3DCanvas />
             </div>
           </div>
 
           {/* Executive Cyber Obsidian Showcase Card */}
-          <Reveal direction="scale" delay={0.3} duration={0.7} className="w-full max-w-[490px] relative z-10">
+          <Reveal direction="scale" delay={0.25} duration={0.6} className="w-full max-w-[490px] relative z-10">
             <GlowCard
               glowColor={
                 activeRightTab === 'apps'
-                  ? 'rgba(147, 165, 213, 0.15)'
+                  ? 'rgba(147, 165, 213, 0.14)'
                   : activeRightTab === 'socials'
                   ? activePlatform.bgGlow
-                  : 'rgba(16, 185, 129, 0.15)'
+                  : 'rgba(16, 185, 129, 0.14)'
               }
               tilt={false}
-              className="p-5 sm:p-6 space-y-5 shadow-2xl rounded-2xl border border-white/10 bg-[#090b10] backdrop-blur-xl transition-all duration-300"
+              className="p-5 sm:p-6 space-y-5 shadow-2xl rounded-2xl border border-[var(--border-subtle)] bg-[#090b10]/95 backdrop-blur-xl transition-colors duration-300"
             >
               {/* Card Top Navigation Bar: 3 Specialized Modes */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/5">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-2">
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-glass)] border border-[var(--border-subtle)]">
                   <button
+                    type="button"
                     onClick={() => setActiveRightTab('apps')}
-                    className={`px-3 py-1 rounded-lg text-xs font-space-grotesk font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-space-grotesk font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                       activeRightTab === 'apps'
-                        ? 'bg-white text-slate-950 shadow-md'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--text-primary)] text-slate-950 shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <span>Featured Apps</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setActiveRightTab('socials')}
-                    className={`px-3 py-1 rounded-lg text-xs font-space-grotesk font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-space-grotesk font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                       activeRightTab === 'socials'
-                        ? 'bg-white text-slate-950 shadow-md'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--text-primary)] text-slate-950 shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <span>@qamr0sh</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setActiveRightTab('spec')}
-                    className={`px-3 py-1 rounded-lg text-xs font-space-grotesk font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-space-grotesk font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                       activeRightTab === 'spec'
-                        ? 'bg-white text-slate-950 shadow-md'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--text-primary)] text-slate-950 shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <span>Stack</span>
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-                </div>
+                {activeRightTab === 'socials' ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsAutoCycling((prev) => !prev)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-glass)] text-[11px] font-inter text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+                    aria-label={isAutoCycling ? 'Pause channel rotation' : 'Resume channel rotation'}
+                  >
+                    {isAutoCycling ? <Pause className="w-3 h-3" aria-hidden="true" /> : <Play className="w-3 h-3" aria-hidden="true" />}
+                    <span>{isAutoCycling ? 'Pause' : 'Play'}</span>
+                  </button>
+                ) : (
+                  <span className="text-xs font-inter text-[var(--text-muted)]">
+                    {activeRightTab === 'apps' ? 'iOS & Android' : 'Core Stack'}
+                  </span>
+                )}
               </div>
 
               {/* ─── TAB 1: FEATURED LIVE APPS (As-Salah & Atomic Clock) ─── */}
@@ -559,42 +515,42 @@ export default function Hero() {
                 <div className="space-y-3.5 animate-fadeIn">
                   
                   {/* As-Salah Spotlight Card */}
-                  <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:border-[#93A5D5]/40 transition-all space-y-3 group">
+                  <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:border-[#93A5D5]/40 transition-colors space-y-3 group">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-[#152542] ring-2 ring-[#93A5D5]/30 p-1 flex-shrink-0">
+                        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-[#152542] ring-1 ring-[#93A5D5]/30 p-1 flex-shrink-0">
                           <Image src="/as-salah/logo.png" alt="As-Salah Logo" fill className="object-contain" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-space-grotesk font-extrabold text-base text-white group-hover:text-[#93A5D5] transition-colors">
+                            <h3 className="font-space-grotesk font-bold text-base text-[var(--text-primary)] group-hover:text-[#93A5D5] transition-colors">
                               As-Salah
                             </h3>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[9px] font-bold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-medium">
                               Live
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-400 font-inter">
-                            Holy Quran • On-Demand Audio • Prayer Times
+                          <p className="text-xs text-[var(--text-secondary)] font-inter">
+                            Holy Quran, Audio Streaming, Prayer Times
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-amber-300 font-bold font-space-grotesk">5.0 ★</span>
+                        <span className="text-xs text-amber-300 font-semibold font-space-grotesk">5.0 ★</span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-300 font-inter leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[var(--text-pill)] font-inter leading-relaxed line-clamp-2">
                       Complete Quran reader with audio streaming, offline downloads, location-aware prayer times, and Qibla compass.
                     </p>
 
-                    <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+                    <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-slate-300 font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-glass)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-pill)] font-medium">
                           Flutter
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-slate-300 font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-glass)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-pill)] font-medium">
                           Audio Stream
                         </span>
                       </div>
@@ -604,8 +560,9 @@ export default function Hero() {
                           href="https://apps.apple.com/pk/app/as-salah-prayer-times-quran/id6818953512"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white text-white hover:text-black transition-all"
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white text-[var(--text-primary)] hover:text-black transition-colors"
                           title="Download on Apple App Store"
+                          aria-label="Download As-Salah on Apple App Store"
                         >
                           <PlatformIcons.apple className="w-3.5 h-3.5" />
                         </a>
@@ -613,59 +570,61 @@ export default function Hero() {
                           href="https://play.google.com/store/apps/details?id=online.qamrosh.assalah"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-white/10 hover:bg-[#93A5D5] text-white hover:text-black transition-all"
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-[#93A5D5] text-[var(--text-primary)] hover:text-black transition-colors"
                           title="Get on Google Play Store"
+                          aria-label="Get As-Salah on Google Play Store"
                         >
                           <PlatformIcons.googleplay className="w-3.5 h-3.5" />
                         </a>
                         <Link
                           href="/as-salah"
-                          className="px-2.5 py-1 rounded-lg bg-[#93A5D5] hover:bg-white text-slate-950 text-[11px] font-space-grotesk font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#93A5D5] hover:bg-white text-slate-950 text-xs font-space-grotesk font-bold transition-colors cursor-pointer"
                         >
-                          Overview →
+                          <span>Overview</span>
+                          <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
                   </div>
 
                   {/* Atomic Clock Spotlight Card */}
-                  <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:border-[#D4AF37]/40 transition-all space-y-3 group">
+                  <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:border-[#D4AF37]/40 transition-colors space-y-3 group">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-900 ring-2 ring-[#D4AF37]/30 p-1 flex-shrink-0">
+                        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-900 ring-1 ring-[#D4AF37]/30 p-1 flex-shrink-0">
                           <Image src="/atomic_clock/logos/logos with varient/dark_mode_logo.png" alt="Atomic Clock Logo" fill className="object-contain" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-space-grotesk font-extrabold text-base text-white group-hover:text-[#D4AF37] transition-colors">
+                            <h3 className="font-space-grotesk font-bold text-base text-[var(--text-primary)] group-hover:text-[#D4AF37] transition-colors">
                               Atomic Clock
                             </h3>
-                            <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#D4AF37] text-[9px] font-bold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#D4AF37] text-[11px] font-medium">
                               Live
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-400 font-inter">
-                            Identity Habits • On-Device SQLite
+                          <p className="text-xs text-[var(--text-secondary)] font-inter">
+                            Identity Habits, On-Device SQLite
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-amber-300 font-bold font-space-grotesk">5.0 ★</span>
+                        <span className="text-xs text-amber-300 font-semibold font-space-grotesk">5.0 ★</span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-300 font-inter leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[var(--text-pill)] font-inter leading-relaxed line-clamp-2">
                       James Clear habit stacking philosophy backed by encrypted offline storage and exact hardware alarm triggers.
                     </p>
 
-                    <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+                    <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-slate-300 font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--surface-glass)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-pill)] font-medium">
                           Offline First
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-medium">
-                          iOS &amp; Android Live
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-medium">
+                          iOS &amp; Android
                         </span>
                       </div>
 
@@ -674,8 +633,9 @@ export default function Hero() {
                           href="https://apps.apple.com/pk/app/atomic-habit-tracker-routine/id6819378517"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white text-white hover:text-black transition-all"
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white text-[var(--text-primary)] hover:text-black transition-colors"
                           title="Download on Apple App Store"
+                          aria-label="Download Atomic Clock on Apple App Store"
                         >
                           <PlatformIcons.apple className="w-3.5 h-3.5" />
                         </a>
@@ -683,16 +643,18 @@ export default function Hero() {
                           href="https://play.google.com/store/apps/details?id=online.qamrosh.atomicclock"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-white/10 hover:bg-[#D4AF37] text-white hover:text-black transition-all"
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-[#D4AF37] text-[var(--text-primary)] hover:text-black transition-colors"
                           title="Get on Google Play Store"
+                          aria-label="Get Atomic Clock on Google Play Store"
                         >
                           <PlatformIcons.googleplay className="w-3.5 h-3.5" />
                         </a>
                         <Link
                           href="/atomic-clock"
-                          className="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-white text-slate-950 text-[11px] font-space-grotesk font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-white text-slate-950 text-xs font-space-grotesk font-bold transition-colors cursor-pointer"
                         >
-                          Overview →
+                          <span>Overview</span>
+                          <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -707,35 +669,24 @@ export default function Hero() {
                   className="space-y-4 animate-fadeIn"
                   onMouseEnter={() => setIsAutoCycling(false)}
                   onMouseLeave={() => setIsAutoCycling(true)}
+                  onFocus={() => setIsAutoCycling(false)}
+                  onBlur={() => setIsAutoCycling(true)}
                 >
                   {/* Universal Tag Highlight Card */}
                   <div
-                    className="p-4 rounded-xl border transition-all duration-300 flex items-center justify-between shadow-lg"
+                    className="p-4 rounded-xl border transition-colors duration-300 flex items-center justify-between shadow-lg"
                     style={{
                       background: `linear-gradient(135deg, ${activePlatform.bgGlow}, rgba(255, 255, 255, 0.02))`,
                       borderColor: `${activePlatform.accentColor}40`,
                     }}
                   >
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="w-1.5 h-1.5 rounded-full animate-pulse"
-                          style={{ background: activePlatform.accentColor }}
-                        />
-                        <p className="text-[10px] font-space-grotesk uppercase tracking-wider text-slate-400 font-bold">
-                          One Universal Tag
-                        </p>
-                      </div>
+                      <p className="text-xs font-inter text-[var(--text-secondary)]">
+                        Universal handle
+                      </p>
                       <p
                         className="text-2xl sm:text-3xl font-black font-space-grotesk tracking-tight mt-0.5"
-                        style={{
-                          backgroundImage: activePlatform.gradient,
-                          backgroundSize: '200% auto',
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                          animation: 'textShimmer 3s linear infinite',
-                          filter: `drop-shadow(0 2px 8px ${activePlatform.bgGlow})`,
-                        }}
+                        style={{ color: activePlatform.accentColor }}
                       >
                         @qamr0sh
                       </p>
@@ -743,23 +694,24 @@ export default function Hero() {
 
                     <Magnetic strength={0.25}>
                       <button
+                        type="button"
                         onClick={handleCopyUniversal}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-space-grotesk font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-md ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-space-grotesk font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-md ${
                           universalCopied
-                            ? 'bg-emerald-500 text-slate-950 scale-105'
-                            : 'bg-white text-slate-950 hover:bg-slate-200'
+                            ? 'bg-emerald-500 text-slate-950'
+                            : 'bg-[var(--text-primary)] text-slate-950 hover:bg-slate-200'
                         }`}
                       >
                         {universalCopied ? (
                           <>
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                             </svg>
-                            <span>Copied!</span>
+                            <span>Copied</span>
                           </>
                         ) : (
                           <>
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                             </svg>
                             <span>Copy</span>
@@ -771,36 +723,36 @@ export default function Hero() {
 
                   {/* Active Selected Platform Showcase */}
                   <div
-                    className="p-4 rounded-xl border border-white/15 bg-slate-950/80 transition-all duration-300 shadow-lg space-y-3"
-                    style={{ borderColor: `${activePlatform.accentColor}44`, boxShadow: `0 8px 25px ${activePlatform.bgGlow}` }}
+                    className="p-4 rounded-xl border border-[var(--border-subtle)] bg-slate-950/80 transition-colors duration-300 shadow-lg space-y-3"
+                    style={{ borderColor: `${activePlatform.accentColor}44` }}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 shadow-sm"
+                          className="w-10 h-10 rounded-xl flex items-center justify-center border border-[var(--border-subtle)] shadow-sm"
                           style={{ background: activePlatform.bgGlow, color: activePlatform.accentColor }}
                         >
                           <ActivePlatformIcon className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="font-space-grotesk font-extrabold text-base text-white leading-none">
+                          <p className="font-space-grotesk font-bold text-base text-[var(--text-primary)] leading-none">
                             {activePlatform.name}
                           </p>
-                          <p className="text-[11px] font-inter text-slate-400 mt-0.5">
+                          <p className="text-xs font-inter text-[var(--text-secondary)] mt-0.5">
                             {activePlatform.displayHandle}
                           </p>
                         </div>
                       </div>
 
                       <span
-                        className="text-[10px] font-space-grotesk font-bold uppercase px-2 py-0.5 rounded-md border border-white/10"
+                        className="text-xs font-inter font-medium px-2.5 py-0.5 rounded-md border border-[var(--border-subtle)]"
                         style={{ color: activePlatform.accentColor, borderColor: `${activePlatform.accentColor}40` }}
                       >
                         {activePlatform.tag}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 font-inter leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[var(--text-pill)] font-inter leading-relaxed line-clamp-2">
                       {activePlatform.desc}
                     </p>
 
@@ -808,20 +760,20 @@ export default function Hero() {
                       href={activePlatform.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2 px-3 rounded-lg font-space-grotesk text-xs font-bold text-slate-950 flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-md"
-                      style={{ background: activePlatform.accentColor === '#000000' ? '#FFFFFF' : activePlatform.accentColor }}
+                      className="w-full py-2 px-3 rounded-lg font-space-grotesk text-xs font-bold text-slate-950 flex items-center justify-center gap-2 transition-opacity hover:opacity-90 shadow-md"
+                      style={{ background: activePlatform.accentColor === '#000000' ? '#F4F6FA' : activePlatform.accentColor }}
                     >
                       <span>{activePlatform.actionLabel}</span>
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                       </svg>
                     </a>
                   </div>
 
                   {/* 11 Platform Fast Matrix Icons Grid */}
-                  <div className="space-y-1.5 pt-1">
-                    <p className="text-[10px] font-space-grotesk uppercase tracking-wider text-slate-500 font-bold">
-                      Select Platform ({SOCIAL_PLATFORMS.length} total)
+                  <div className="space-y-2 pt-1">
+                    <p className="text-xs font-inter text-[var(--text-secondary)]">
+                      Channels ({SOCIAL_PLATFORMS.length})
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-0.5 justify-between">
                       {SOCIAL_PLATFORMS.map((platform, idx) => {
@@ -830,24 +782,20 @@ export default function Hero() {
                         return (
                           <button
                             key={platform.id}
+                            type="button"
                             onClick={() => setSelectedPlatformIndex(idx)}
-                            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer relative group ${
+                            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer relative group ${
                               isSelected
-                                ? 'border-white/60 bg-white/15 scale-105 shadow-md'
-                                : 'border-white/10 bg-white/[0.03] hover:border-white/30 hover:bg-white/10'
+                                ? 'border-white/60 bg-white/15 shadow-md'
+                                : 'border-[var(--border-subtle)] bg-[var(--surface-glass)] hover:border-[var(--border-pill-hover)] hover:bg-[var(--surface-glass-hover)]'
                             }`}
                             style={{
                               color: isSelected ? platform.accentColor : '#94A3B8',
                             }}
                             title={`${platform.name} (@qamr0sh)`}
+                            aria-label={`Select ${platform.name}`}
                           >
                             <Icon className="w-4 h-4 transition-transform group-hover:scale-110" />
-                            {isSelected && (
-                              <span
-                                className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
-                                style={{ background: platform.accentColor }}
-                              />
-                            )}
                           </button>
                         );
                       })}
@@ -861,56 +809,59 @@ export default function Hero() {
                 <div className="space-y-4 animate-fadeIn">
 
                   {/* Bio Summary */}
-                  <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+                  <div className="p-3.5 rounded-xl bg-[var(--surface-glass)] border border-[var(--border-subtle)] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-space-grotesk font-extrabold text-base text-white">
+                      <h4 className="font-space-grotesk font-bold text-base text-[var(--text-primary)]">
                         Qamrosh Nazar
                       </h4>
-                      <span className="text-[11px] font-space-grotesk font-semibold text-emerald-400">
+                      <span className="text-xs font-space-grotesk font-semibold text-emerald-400">
                         @qamr0sh
                       </span>
                     </div>
-                    <p className="text-xs text-slate-300 font-inter leading-relaxed">
-                      Software engineer passionate about high-performance mobile apps, embedded IoT hardware, and modern full-stack web platforms.
+                    <p className="text-xs text-[var(--text-pill)] font-inter leading-relaxed">
+                      Software engineer focused on mobile applications, embedded IoT hardware, and full-stack web platforms.
                     </p>
                   </div>
 
                   {/* Expertise Pillars Grid */}
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-white/20 transition-colors">
-                      <p className="font-space-grotesk font-bold text-white text-xs flex items-center gap-1.5">
-                        <span className="text-emerald-400">📱</span> Mobile Engineering
+                    <div className="p-3 rounded-xl bg-slate-900/70 border border-[var(--border-subtle)]">
+                      <p className="font-space-grotesk font-bold text-[var(--text-primary)] text-xs flex items-center gap-1.5">
+                        <Smartphone className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        <span>Mobile Engineering</span>
                       </p>
-                      <p className="text-slate-400 text-[11px] mt-1 font-inter">Flutter • Dart • Riverpod</p>
+                      <p className="text-[var(--text-secondary)] text-xs mt-1 font-inter">Flutter, Dart, Riverpod</p>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-white/20 transition-colors">
-                      <p className="font-space-grotesk font-bold text-white text-xs flex items-center gap-1.5">
-                        <span className="text-amber-400">⚡</span> IoT Hardware
+                    <div className="p-3 rounded-xl bg-slate-900/70 border border-[var(--border-subtle)]">
+                      <p className="font-space-grotesk font-bold text-[var(--text-primary)] text-xs flex items-center gap-1.5">
+                        <Cpu className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                        <span>IoT Hardware</span>
                       </p>
-                      <p className="text-slate-400 text-[11px] mt-1 font-inter">ESP32 • C++ • Sensors</p>
+                      <p className="text-[var(--text-secondary)] text-xs mt-1 font-inter">ESP32, C++, Sensors</p>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-white/20 transition-colors">
-                      <p className="font-space-grotesk font-bold text-white text-xs flex items-center gap-1.5">
-                        <span className="text-blue-400">☁️</span> Full-Stack Web
+                    <div className="p-3 rounded-xl bg-slate-900/70 border border-[var(--border-subtle)]">
+                      <p className="font-space-grotesk font-bold text-[var(--text-primary)] text-xs flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
+                        <span>Full-Stack Web</span>
                       </p>
-                      <p className="text-slate-400 text-[11px] mt-1 font-inter">Next.js • Node.js • APIs</p>
+                      <p className="text-[var(--text-secondary)] text-xs mt-1 font-inter">Next.js, Node.js, APIs</p>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-white/20 transition-colors">
-                      <p className="font-space-grotesk font-bold text-white text-xs flex items-center gap-1.5">
-                        <span className="text-purple-400">🎨</span> UI Architecture
+                    <div className="p-3 rounded-xl bg-slate-900/70 border border-[var(--border-subtle)]">
+                      <p className="font-space-grotesk font-bold text-[var(--text-primary)] text-xs flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-[#93A5D5]" aria-hidden="true" />
+                        <span>UI Architecture</span>
                       </p>
-                      <p className="text-slate-400 text-[11px] mt-1 font-inter">Clean Obsidian Systems</p>
+                      <p className="text-[var(--text-secondary)] text-xs mt-1 font-inter">Obsidian Design Systems</p>
                     </div>
                   </div>
 
                   {/* Availability Status */}
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-slate-400 font-inter font-medium">Availability:</span>
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-space-grotesk font-bold flex items-center gap-1.5 shadow-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                    <span className="text-[var(--text-secondary)] font-inter font-medium">Availability:</span>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-space-grotesk font-semibold">
                       Open for Contracts &amp; Projects
                     </span>
                   </div>

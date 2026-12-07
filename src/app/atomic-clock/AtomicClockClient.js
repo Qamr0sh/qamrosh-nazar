@@ -14,7 +14,10 @@ import {
     Fingerprint, 
     ChevronDown, 
     Download,
-    Flame
+    Flame,
+    Smartphone,
+    Palette,
+    ScrollText
 } from 'lucide-react';
 
 const playStoreUrl = 'https://play.google.com/store/apps/details?id=online.qamrosh.atomicclock';
@@ -24,7 +27,7 @@ const screensData = [
     {
         id: 'home',
         label: 'Dashboard',
-        icon: '📱',
+        Icon: Smartphone,
         src: '/atomic_clock/home screen.jpeg',
         title: 'Habit & Identity Dashboard',
         description: 'Organize habits under target identity pillars. Every completed routine casts a vote for who you become.'
@@ -32,7 +35,7 @@ const screensData = [
     {
         id: 'insights',
         label: 'Analytics',
-        icon: '📊',
+        Icon: BarChart2,
         src: '/atomic_clock/insights.jpeg',
         title: 'Deep Analytics & Heatmaps',
         description: 'GitHub-style activity heatmaps, streak trends, and completion rate graphs to measure long-term momentum.'
@@ -40,7 +43,7 @@ const screensData = [
     {
         id: 'themes',
         label: 'Dynamic Themes',
-        icon: '🎨',
+        Icon: Palette,
         src: '/atomic_clock/theme.jpeg',
         title: 'Bespoke Color Engines',
         description: 'Deep obsidian dark mode with custom accent customization tailored for high-focus executive environments.'
@@ -48,7 +51,7 @@ const screensData = [
     {
         id: 'streaks',
         label: 'Streaks',
-        icon: '🔥',
+        Icon: Flame,
         src: '/atomic_clock/streaks.jpeg',
         title: 'Momentum Tracking',
         description: 'Continuous streak momentum indicators and milestone rewards without toxic pressure.'
@@ -56,7 +59,7 @@ const screensData = [
     {
         id: 'history',
         label: 'Logs',
-        icon: '📜',
+        Icon: ScrollText,
         src: '/atomic_clock/history.jpeg',
         title: 'Historical Audit Logs',
         description: 'Comprehensive day-by-day retrospective logs stored 100% locally on your device in secure SQLite.'
@@ -90,14 +93,16 @@ export default function AtomicClockClient() {
     const activeScreen = screensData[activeScreenIndex];
 
     return (
-        <div className="min-h-screen bg-[#03050B] text-slate-100 font-inter overflow-x-hidden selection:bg-[#BC13FE] selection:text-white">
+        <div className="min-h-[100dvh] bg-[#03050B] text-slate-100 font-inter overflow-x-clip selection:bg-[#D4AF37] selection:text-slate-950">
             
-            {/* Ambient Background Aura */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-[#BC13FE]/10 via-[#D4AF37]/5 to-transparent blur-3xl opacity-70" />
-                <div className="absolute top-1/3 left-0 w-[500px] h-[500px] bg-[#00F3FF]/5 blur-3xl" />
-                <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] bg-[#BC13FE]/5 blur-3xl" />
-            </div>
+            {/* Static Atmospheric Gold Radial Bloom */}
+            <div
+                className="fixed inset-0 pointer-events-none z-0"
+                style={{
+                    background:
+                        'radial-gradient(circle at 72% 42%, rgba(212, 175, 55, 0.08) 0%, transparent 48%)',
+                }}
+            />
 
             {/* Navigation Bar */}
             <nav className="fixed top-0 w-full z-50 bg-[#03050B]/85 backdrop-blur-xl border-b border-white/10">
@@ -143,77 +148,80 @@ export default function AtomicClockClient() {
                 </div>
             </nav>
 
-            {/* Hero Section */}
-            <section className="relative pt-36 pb-20 lg:pt-48 lg:pb-32 overflow-hidden z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-                    <div className="text-center max-w-4xl mx-auto mb-12">
-                        
-                        <div className="inline-flex items-center gap-2.5 px-4.5 py-2 rounded-full bg-gradient-to-r from-[#D4AF37]/10 to-[#BC13FE]/10 border border-[#D4AF37]/35 text-[#D4AF37] text-xs font-bold uppercase tracking-widest mb-6 animate-fadeUp backdrop-blur-md">
-                            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            <span>100% Offline Identity Alchemist</span>
-                        </div>
+            {/* Hero Section (Stage Posture) */}
+            <section className="relative min-h-[100dvh] flex items-center pt-24 pb-12 overflow-x-clip z-10">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative w-full">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        {/* Left Column: Headline, Summary, Store Actions & Screen Switcher */}
+                        <div className="lg:col-span-7 space-y-6 min-w-0">
+                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black font-space-grotesk tracking-tight leading-[1.06] text-white break-words min-w-0">
+                                Build the Identity of Who You Become.
+                            </h1>
 
-                        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black font-space-grotesk tracking-tighter mb-6 leading-[1.05] bg-clip-text text-transparent bg-gradient-to-b from-white via-slate-100 to-slate-500 pb-2">
-                            Build the <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#D4AF37] via-[#FCEB92] to-[#BC13FE]">Identity</span> <br /> of who you want to become.
-                        </h1>
+                            <p className="text-base sm:text-lg text-slate-300 max-w-[54ch] leading-relaxed font-normal">
+                                James Clear’s Atomic Habits philosophy materialized into a 100% offline companion with encrypted SQLite storage and native alarm engines.
+                            </p>
 
-                        <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8 font-light">
-                            James Clear’s Atomic Habits philosophy materialized into a high-end, 100% offline companion designed to refine who you are.
-                        </p>
-
-                        {/* Dual Action / Availability Badges */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            {/* Apple App Store Live Button */}
-                            <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className="group relative w-full sm:w-auto">
-                                <div className="absolute -inset-1 bg-gradient-to-r from-white/30 to-[#BC13FE]/30 rounded-2xl blur opacity-30 group-hover:opacity-75 transition duration-500"></div>
-                                <div className="relative flex items-center justify-center gap-3 px-8 py-3.5 bg-white text-slate-950 rounded-xl font-space-grotesk font-extrabold text-sm sm:text-base transition-all hover:bg-slate-200 cursor-pointer shadow-lg">
+                            {/* Dual Action / Availability Badges */}
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                                <a
+                                    href={appStoreUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-3 px-6 py-3.5 bg-white text-slate-950 rounded-xl font-space-grotesk font-bold text-sm sm:text-base transition-colors hover:bg-slate-200 cursor-pointer shadow-lg"
+                                >
                                     <AppleIcon className="w-5 h-5 text-slate-950" />
                                     <div className="text-left leading-tight">
-                                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-600">Download on the</div>
-                                        <div className="font-bold">App Store</div>
+                                        <div className="text-xs font-medium text-slate-600">Download on</div>
+                                        <div className="font-bold text-sm sm:text-base">App Store</div>
                                     </div>
-                                </div>
-                            </a>
+                                </a>
 
-                            {/* Google Play Live Button */}
-                            <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="group relative w-full sm:w-auto">
-                                <div className="absolute -inset-1.5 bg-gradient-to-r from-[#D4AF37] to-[#BC13FE] rounded-2xl blur opacity-40 group-hover:opacity-80 transition duration-1000"></div>
-                                <div className="relative flex items-center justify-center gap-3 px-8 py-3.5 bg-[#D4AF37] text-slate-950 rounded-xl font-space-grotesk font-extrabold text-sm sm:text-base transition-all hover:bg-white cursor-pointer shadow-lg">
+                                <a
+                                    href={playStoreUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-3 px-6 py-3.5 bg-[#D4AF37] text-slate-950 rounded-xl font-space-grotesk font-bold text-sm sm:text-base transition-colors hover:bg-white cursor-pointer shadow-lg"
+                                >
                                     <GooglePlayIcon className="w-5 h-5 text-slate-950" />
                                     <div className="text-left leading-tight">
-                                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-800">Get it on</div>
-                                        <div className="font-bold">Google Play</div>
+                                        <div className="text-xs font-medium text-slate-800">Get it on</div>
+                                        <div className="font-bold text-sm sm:text-base">Google Play</div>
                                     </div>
+                                </a>
+                            </div>
+
+                            {/* Screen Switcher Pills */}
+                            <div className="pt-2 space-y-2.5">
+                                <p className="text-xs font-inter text-slate-400">
+                                    Explore app screens
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {screensData.map((screen, idx) => {
+                                        const ScreenIcon = screen.Icon;
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={screen.id}
+                                                onClick={() => setActiveScreenIndex(idx)}
+                                                className={`px-3.5 py-2 rounded-xl text-xs font-space-grotesk font-semibold transition-colors duration-200 flex items-center gap-2 cursor-pointer ${
+                                                    activeScreenIndex === idx
+                                                        ? 'bg-[#D4AF37] text-slate-950 font-bold'
+                                                        : 'bg-white/[0.03] text-slate-300 border border-white/10 hover:border-white/30 hover:bg-white/5'
+                                                }`}
+                                            >
+                                                <ScreenIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                                                <span>{screen.label}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Interactive Tabbed Phone Switcher */}
-                    <div className="mt-12 space-y-8">
-                        {/* Tab Pills */}
-                        <div className="flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto">
-                            {screensData.map((screen, idx) => (
-                                <button
-                                    key={screen.id}
-                                    onClick={() => setActiveScreenIndex(idx)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-space-grotesk font-semibold transition-all duration-200 flex items-center gap-2 cursor-pointer ${
-                                        activeScreenIndex === idx
-                                            ? 'bg-gradient-to-r from-[#D4AF37] to-[#BC13FE] text-slate-950 font-bold scale-105 shadow-lg shadow-[#BC13FE]/20'
-                                            : 'bg-white/[0.03] text-slate-400 border border-white/10 hover:border-white/30 hover:bg-white/5'
-                                    }`}
-                                >
-                                    <span>{screen.icon}</span>
-                                    <span>{screen.label}</span>
-                                </button>
-                            ))}
+                            </div>
                         </div>
 
-                        {/* Phone Mockup Frame */}
-                        <div className="relative mx-auto max-w-sm flex flex-col items-center">
-                            <div className="absolute -inset-4 bg-gradient-to-r from-[#D4AF37]/20 via-[#BC13FE]/20 to-[#00F3FF]/20 rounded-[3rem] blur-2xl pointer-events-none" />
-
-                            <div className="relative w-full max-w-[260px] sm:max-w-[290px] p-2.5 rounded-[2.5rem] bg-slate-950 border-4 border-[#D4AF37]/40 shadow-2xl shadow-black ring-1 ring-white/10">
+                        {/* Right Column: Interactive Phone Mockup Frame */}
+                        <div className="lg:col-span-5 flex flex-col items-center min-w-0">
+                            <div className="relative w-full max-w-[260px] sm:max-w-[285px] p-2.5 rounded-[2.5rem] bg-slate-950 border-2 border-[#D4AF37]/40 shadow-2xl ring-1 ring-white/10">
                                 <div className="w-20 h-3 rounded-full bg-slate-950 border border-white/10 mx-auto mb-1.5 relative z-20" />
 
                                 <div className="relative rounded-[1.8rem] overflow-hidden aspect-[9/19.5] bg-slate-900 border border-white/10 shadow-inner">
@@ -221,14 +229,14 @@ export default function AtomicClockClient() {
                                         src={activeScreen.src}
                                         alt={activeScreen.title}
                                         fill
-                                        className="object-cover object-top transition-all duration-500"
+                                        className="object-cover object-top transition-opacity duration-300"
                                         priority
                                     />
                                 </div>
                             </div>
 
-                            <div className="mt-6 text-center max-w-xs space-y-1">
-                                <h3 className="font-space-grotesk font-bold text-white text-base">
+                            <div className="mt-4 text-center max-w-xs space-y-1">
+                                <h3 className="font-space-grotesk font-bold text-white text-sm sm:text-base">
                                     {activeScreen.title}
                                 </h3>
                                 <p className="font-inter text-xs text-slate-400 leading-relaxed">
@@ -237,7 +245,6 @@ export default function AtomicClockClient() {
                             </div>
                         </div>
                     </div>
-
                 </div>
             </section>
 

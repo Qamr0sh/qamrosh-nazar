@@ -20,6 +20,10 @@ import {
     DownloadCloud,
     Play,
     Volume2,
+    BarChart3,
+    FileText,
+    Navigation,
+    Settings,
     ShieldCheck
 } from 'lucide-react';
 
@@ -32,7 +36,7 @@ export default function AsSalahPage() {
         {
             id: 'home1',
             label: 'Home Dashboard',
-            icon: '🕋',
+            Icon: Compass,
             src: '/as-salah/Home 1.jpeg',
             title: 'Precision Prayer Dashboard',
             description: 'Location-aware prayer timings with remaining countdown, vocal Adhan notifications, and daily Hijri calendar.'
@@ -40,7 +44,7 @@ export default function AsSalahPage() {
         {
             id: 'quran',
             label: 'Holy Quran',
-            icon: '📖',
+            Icon: BookOpen,
             src: '/as-salah/Quran Screen.png',
             title: 'Holy Quran Index & Surah Library',
             description: 'Access the complete 114 Surahs with Juz indexing, search, revelation classifications, and quick verse bookmarks.'
@@ -48,7 +52,7 @@ export default function AsSalahPage() {
         {
             id: 'surah_details',
             label: 'Surah Reading',
-            icon: '📜',
+            Icon: FileText,
             src: '/as-salah/Surah Details.png',
             title: 'Immersive Quranic Ayah Reading',
             description: 'Crystal-clear Uthmani calligraphy with verse-by-verse translations, transliterations, and comfortable Arabic typography.'
@@ -56,7 +60,7 @@ export default function AsSalahPage() {
         {
             id: 'quran_audio',
             label: 'On-Demand Audio',
-            icon: '🎧',
+            Icon: Headphones,
             src: '/as-salah/audio_Quran.png',
             title: 'On-Demand Audio Streaming & Downloads',
             description: 'Stream renowned recitations with zero lag or download complete Surahs to your device for 100% offline listening without internet.'
@@ -64,7 +68,7 @@ export default function AsSalahPage() {
         {
             id: 'qibla',
             label: 'Qibla Compass',
-            icon: '🧭',
+            Icon: Navigation,
             src: '/as-salah/Qibla.jpeg',
             title: 'Real-Time Qibla Finder',
             description: 'Sensor-based rotation vector tracking ensuring pinpoint direction to the Holy Kaaba from anywhere on Earth.'
@@ -72,7 +76,7 @@ export default function AsSalahPage() {
         {
             id: 'tasbeeh',
             label: 'Smart Tasbeeh',
-            icon: '📿',
+            Icon: Repeat,
             src: '/as-salah/Tasbeeh.jpeg',
             title: 'Digital Tasbeeh & Routine Builder',
             description: 'Tactile haptic feedback counters with preset Dhikr routines, target streaks, and customizable goals.'
@@ -80,7 +84,7 @@ export default function AsSalahPage() {
         {
             id: 'appearance',
             label: 'Dynamic Themes',
-            icon: '🎨',
+            Icon: Palette,
             src: '/as-salah/Appearnce.jpeg',
             title: 'Dynamic Color Engine & Dark Mode',
             description: 'Personalize your aesthetic with dynamic color engine support (#93A5D5 active), custom fonts, and AMOLED dark mode.'
@@ -88,7 +92,7 @@ export default function AsSalahPage() {
         {
             id: 'stats',
             label: 'Worship Stats',
-            icon: '📊',
+            Icon: BarChart3,
             src: '/as-salah/Stats 1.jpeg',
             title: 'Consistency & Analytics',
             description: 'Detailed monthly and weekly prayer tracking analytics to build lasting spiritual habits.'
@@ -96,7 +100,7 @@ export default function AsSalahPage() {
         {
             id: 'settings',
             label: 'Settings',
-            icon: '⚙️',
+            Icon: Settings,
             src: '/as-salah/settings.jpeg',
             title: 'Global Calculation Methods',
             description: 'Supports Muslim World League, ISNA, Umm Al-Qura, and custom Juristic (Hanafi/Shafi) calculation rules.'
@@ -107,7 +111,7 @@ export default function AsSalahPage() {
     const activeScreen = screens[activeScreenIndex];
 
     return (
-        <div className="min-h-screen bg-[#050B08] text-slate-100 font-inter overflow-x-hidden selection:bg-[#93A5D5] selection:text-black">
+        <div className="min-h-[100dvh] bg-[#050B08] text-slate-100 font-inter overflow-x-clip selection:bg-[#93A5D5] selection:text-black">
             
             {/* Navigation Bar */}
             <nav className="fixed top-0 w-full z-50 bg-[#050B08]/85 backdrop-blur-xl border-b border-[#93A5D5]/15">
@@ -169,95 +173,89 @@ export default function AsSalahPage() {
                 </div>
             </nav>
 
-            {/* Hero Section */}
-            <section className="relative pt-36 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-                {/* Background Glows */}
-                <div className="absolute top-0 inset-x-0 h-full overflow-hidden pointer-events-none">
-                    <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] bg-[#1B4332]/25 rounded-full blur-[120px] animate-pulse" />
-                    <div className="absolute bottom-[10%] right-[-5%] w-[35%] h-[35%] bg-[#93A5D5]/15 rounded-full blur-[110px]" />
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_center,rgba(147,165,213,0.1)_0%,transparent_70%)]" />
-                </div>
+            {/* Hero Section (Stage Posture) */}
+            <section className="relative min-h-[100dvh] flex items-center pt-24 pb-12 overflow-x-clip">
+                {/* Static Atmospheric Radial Bloom */}
+                <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                        background:
+                            'radial-gradient(circle at 72% 45%, rgba(147, 165, 213, 0.12) 0%, transparent 48%), radial-gradient(circle at 20% 25%, rgba(27, 67, 50, 0.25) 0%, transparent 45%)',
+                    }}
+                />
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="text-center max-w-4xl mx-auto mb-12">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-[#93A5D5]/30 text-[#93A5D5] text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md">
-                            <Sparkles className="w-3.5 h-3.5 text-[#93A5D5]" />
-                            <span>Now Live on Apple App Store &amp; Google Play</span>
-                        </div>
-                        
-                        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold font-space-grotesk tracking-tight mb-6 leading-[1.08] text-white">
-                            Elevate Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#93A5D5] via-blue-100 to-white">Daily Worship</span> with Precision.
-                        </h1>
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10 w-full">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        {/* Left Column: Headline, Summary, Store Actions & Screen Switcher */}
+                        <div className="lg:col-span-7 space-y-6 min-w-0">
+                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-space-grotesk tracking-tight leading-[1.06] text-white break-words min-w-0">
+                                Prayer Times, Quran, and Qibla with Precision.
+                            </h1>
 
-                        <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8 font-normal">
-                            A complete Islamic ecosystem featuring the <strong className="text-white">Holy Quran with on-demand streaming and offline downloads</strong>, precision prayer times, rotation-vector Qibla, smart Tasbeeh, and dynamic color personalization.
-                        </p>
+                            <p className="text-base sm:text-lg text-slate-300 max-w-[54ch] leading-relaxed font-normal">
+                                Read the <strong className="text-white font-semibold">Holy Quran with on-demand streaming and offline downloads</strong>, track location-aware prayer times, and find Qibla anywhere.
+                            </p>
 
-                        {/* Dual Download Badges */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            {/* Apple App Store Button */}
-                            <a 
-                                href={appStoreUrl} 
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                className="group relative w-full sm:w-auto"
-                            >
-                                <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 to-[#93A5D5] rounded-2xl blur opacity-35 group-hover:opacity-75 transition duration-300"></div>
-                                <div className="relative flex items-center justify-center gap-3 px-7 py-3.5 bg-white text-slate-950 rounded-xl font-space-grotesk font-extrabold text-sm sm:text-base transition-all hover:bg-slate-100 cursor-pointer shadow-xl">
+                            {/* Dual Download Badges */}
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                                <a
+                                    href={appStoreUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-3 px-6 py-3.5 bg-white text-slate-950 rounded-xl font-space-grotesk font-bold text-sm sm:text-base transition-colors hover:bg-slate-200 cursor-pointer shadow-lg"
+                                >
                                     <AppleIcon className="w-5 h-5 text-black" />
                                     <div className="text-left leading-tight">
-                                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">Download on the</div>
+                                        <div className="text-xs font-medium text-slate-600">Download on</div>
                                         <div className="font-bold text-sm sm:text-base">Apple App Store</div>
                                     </div>
-                                </div>
-                            </a>
+                                </a>
 
-                            {/* Google Play Button */}
-                            <a 
-                                href={playStoreUrl} 
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                className="group relative w-full sm:w-auto"
-                            >
-                                <div className="absolute -inset-1 bg-gradient-to-r from-[#93A5D5] to-[#1B4332] rounded-2xl blur opacity-35 group-hover:opacity-75 transition duration-300"></div>
-                                <div className="relative flex items-center justify-center gap-3 px-7 py-3.5 bg-[#93A5D5] text-slate-950 rounded-xl font-space-grotesk font-extrabold text-sm sm:text-base transition-all hover:bg-white cursor-pointer shadow-xl">
+                                <a
+                                    href={playStoreUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-3 px-6 py-3.5 bg-[#93A5D5] text-slate-950 rounded-xl font-space-grotesk font-bold text-sm sm:text-base transition-colors hover:bg-white cursor-pointer shadow-lg"
+                                >
                                     <GooglePlayIcon className="w-5 h-5 text-slate-950" />
                                     <div className="text-left leading-tight">
-                                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-800">Get it on</div>
+                                        <div className="text-xs font-medium text-slate-800">Get it on</div>
                                         <div className="font-bold text-sm sm:text-base">Google Play</div>
                                     </div>
+                                </a>
+                            </div>
+
+                            {/* Screen Switcher Pills */}
+                            <div className="pt-2 space-y-2.5">
+                                <p className="text-xs font-inter text-slate-400">
+                                    Explore app screens
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {screens.map((screen, idx) => {
+                                        const ScreenIcon = screen.Icon;
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={screen.id}
+                                                onClick={() => setActiveScreenIndex(idx)}
+                                                className={`px-3 py-2 rounded-xl text-xs font-space-grotesk font-semibold transition-colors duration-200 flex items-center gap-2 cursor-pointer ${
+                                                    activeScreenIndex === idx
+                                                        ? 'bg-[#93A5D5] text-slate-950 font-bold'
+                                                        : 'bg-white/[0.04] text-slate-300 border border-white/10 hover:border-white/30 hover:bg-white/10'
+                                                }`}
+                                            >
+                                                <ScreenIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                                                <span>{screen.label}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Interactive Tabbed Phone Mockup Switcher */}
-                    <div className="mt-12 space-y-8">
-                        {/* Tab Switcher Pills */}
-                        <div className="flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
-                            {screens.map((screen, idx) => (
-                                <button
-                                    key={screen.id}
-                                    onClick={() => setActiveScreenIndex(idx)}
-                                    className={`px-3.5 py-2 rounded-xl text-xs font-space-grotesk font-semibold transition-all duration-200 flex items-center gap-2 cursor-pointer ${
-                                        activeScreenIndex === idx
-                                            ? 'bg-[#93A5D5] text-slate-950 shadow-lg shadow-[#93A5D5]/25 font-bold scale-105'
-                                            : 'bg-white/[0.04] text-slate-300 border border-white/10 hover:border-white/30 hover:bg-white/10'
-                                    }`}
-                                >
-                                    <span>{screen.icon}</span>
-                                    <span>{screen.label}</span>
-                                </button>
-                            ))}
+                            </div>
                         </div>
 
-                        {/* Smartphone Mockup */}
-                        <div className="relative mx-auto max-w-sm flex flex-col items-center">
-                            <div className="absolute -inset-4 bg-gradient-to-r from-[#93A5D5]/20 via-[#1B4332]/20 to-[#93A5D5]/20 rounded-[3rem] blur-2xl pointer-events-none" />
-
-                            {/* Phone Shell */}
-                            <div className="relative w-full max-w-[260px] sm:max-w-[290px] p-2.5 rounded-[2.5rem] bg-slate-950 border-4 border-[#93A5D5]/30 shadow-2xl shadow-black ring-1 ring-white/10">
-                                
+                        {/* Right Column: Interactive Smartphone Mockup */}
+                        <div className="lg:col-span-5 flex flex-col items-center min-w-0">
+                            <div className="relative w-full max-w-[260px] sm:max-w-[285px] p-2.5 rounded-[2.5rem] bg-slate-950 border-2 border-[#93A5D5]/35 shadow-2xl ring-1 ring-white/10">
                                 {/* Dynamic Island / Notch */}
                                 <div className="w-20 h-3 rounded-full bg-slate-950 border border-white/10 mx-auto mb-1.5 relative z-20" />
 
@@ -267,25 +265,23 @@ export default function AsSalahPage() {
                                         src={activeScreen.src}
                                         alt={activeScreen.title}
                                         fill
-                                        className="object-cover object-top transition-all duration-500"
+                                        className="object-cover object-top transition-opacity duration-300"
                                         priority
                                     />
                                 </div>
                             </div>
 
                             {/* Screen Description Note */}
-                            <div className="mt-6 text-center max-w-xs space-y-1">
-                                <h3 className="font-space-grotesk font-bold text-white text-base">
+                            <div className="mt-4 text-center max-w-xs space-y-1">
+                                <h3 className="font-space-grotesk font-bold text-white text-sm sm:text-base">
                                     {activeScreen.title}
                                 </h3>
                                 <p className="font-inter text-xs text-slate-400 leading-relaxed">
                                     {activeScreen.description}
                                 </p>
                             </div>
-
                         </div>
                     </div>
-
                 </div>
             </section>
 

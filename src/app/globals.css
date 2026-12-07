@@ -1,3 +1,5 @@
+/* Hallmark · genre: atmospheric · theme: executive-obsidian (brand) · hero: Stage (/, /as-salah, /atomic-clock) · redesign: polish */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, globals.css had raw colour literals, transition: all, overflow-x: hidden, and missing reduced-motion fallback; lifted literals into :root tokens and added instant focus-visible and reduced-motion rules */
 @import "tailwindcss";
 
 /* =====================================================
@@ -5,18 +7,31 @@
    ===================================================== */
 :root {
   --background: #090B0E;
-  --foreground: #F8FAFC;
+  --foreground: #F4F6FA;
 
   /* Card & Surface Surfaces */
   --surface-card: #11141D;
   --surface-elevated: #161A26;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --surface-glass: rgba(244, 246, 250, 0.03);
+  --surface-glass-hover: rgba(244, 246, 250, 0.06);
+  --border-subtle: rgba(244, 246, 250, 0.08);
+  --border-strong: rgba(244, 246, 250, 0.18);
+  --border-pill: rgba(244, 246, 250, 0.12);
+  --border-pill-hover: rgba(244, 246, 250, 0.25);
+  --grid-line: rgba(244, 246, 250, 0.025);
+  --shadow-elevated: rgba(5, 7, 11, 0.45);
+  --glow-mesh: rgba(244, 246, 250, 0.05);
 
   /* Typography Colors */
-  --text-primary: #FFFFFF;
+  --text-primary: #F4F6FA;
   --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-muted: #6E7B8F;
+  --text-pill: #CBD5E1;
+
+  /* Accent */
+  --accent-emerald: #10B981;
+  --accent-salah: #93A5D5;
+  --accent-atomic: #D4AF37;
 
   /* Transitions */
   --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,14 +60,24 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   cursor: auto;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+:where(a, button, [role="button"]):active {
+  transform: translateY(1px);
 }
 
 .font-space-grotesk {
@@ -126,9 +151,8 @@ body {
   left: 0;
   height: 2px;
   width: var(--scroll-progress);
-  background: #FFFFFF;
+  background: var(--text-primary);
   z-index: 9999;
-  transition: width 0.05s linear;
   border-radius: 0 1px 1px 0;
 }
 
@@ -137,8 +161,8 @@ body {
    ===================================================== */
 .hero-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -147,6 +171,7 @@ body {
    ===================================================== */
 .exec-card {
   background: var(--surface-card);
+  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
   transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
@@ -155,44 +180,44 @@ body {
 .exec-card:hover {
   border-color: var(--border-strong);
   background: var(--surface-elevated);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 30px var(--shadow-elevated);
 }
 
 .exec-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 8px;
+  padding: 4px 12px;
   border-radius: 8px;
   font-size: 0.75rem;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: #CBD5E1;
-  transition: all 0.2s ease;
+  border: 1px solid var(--border-pill);
+  background: var(--surface-glass);
+  color: var(--text-pill);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .exec-pill:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-pill-hover);
+  color: var(--text-primary);
+  background: var(--surface-glass-hover);
 }
 
 /* Professional List Items */
 .list-item-pro {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   font-size: 0.8125rem;
-  color: #94A3B8;
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 
 .list-item-pro::before {
   content: '✦';
   font-size: 0.65rem;
-  color: #CBD5E1;
-  margin-top: 3px;
+  color: var(--text-pill);
+  margin-top: 4px;
   flex-shrink: 0;
 }
 
@@ -206,7 +231,7 @@ body {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
 }
 
 /* =====================================================
@@ -256,16 +281,11 @@ body {
 }
 
 .text-shimmer {
-  background: linear-gradient(90deg, #ffffff 0%, #94a3b8 25%, #ffffff 50%, #64748b 75%, #ffffff 100%);
-  background-size: 200% auto;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: textShimmer 6s linear infinite;
+  color: var(--text-primary);
 }
 
 .glow-mesh-backdrop {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 0%, var(--glow-mesh) 0%, transparent 70%);
 }
 
 /* =====================================================
@@ -306,4 +326,20 @@ body {
 .animate-marquee-left:hover,
 .animate-marquee-right:hover {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fadeUp,
+  .animate-fadeIn,
+  .animate-scaleIn,
+  .animate-ambientPulse,
+  .animate-floatSlow,
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none !important;
+  }
 }
