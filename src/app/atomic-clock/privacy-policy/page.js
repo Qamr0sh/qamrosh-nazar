@@ -1,8 +1,15 @@
 import React from 'react';
+import Link from 'next/link';
 
 export const metadata = {
     title: 'Privacy Policy - Atomic Clock',
     description: 'Modern, privacy-first policy for Atomic Clock habit tracker.',
+    alternates: {
+        languages: {
+            en: 'https://www.qamroshnazar.com/atomic-clock/privacy-policy/',
+            ar: 'https://www.qamroshnazar.com/ar/atomic-clock/privacy-policy/',
+        },
+    },
 };
 
 export default function PrivacyPolicy() {
@@ -19,6 +26,20 @@ export default function PrivacyPolicy() {
                     <p className="text-sm text-slate-500">
                         Last Updated: April 25, 2026
                     </p>
+                    <div className="flex items-center justify-center pt-1">
+                        <div className="inline-flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black font-semibold">
+                                EN
+                            </span>
+                            <Link
+                                href="/ar/atomic-clock/privacy-policy"
+                                className="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-colors"
+                                title="النسخة العربية"
+                            >
+                                العربية
+                            </Link>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="prose prose-lg prose-invert max-w-none space-y-8">

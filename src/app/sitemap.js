@@ -99,6 +99,18 @@ export default function sitemap() {
             priority: 0.3,
         },
         {
+            url: `${baseUrl}/ar/atomic-clock/privacy-policy`,
+            lastModified: currentDate,
+            changeFrequency: "yearly",
+            priority: 0.3,
+        },
+        {
+            url: `${baseUrl}/ar/atomic-clock/terms-and-conditions`,
+            lastModified: currentDate,
+            changeFrequency: "yearly",
+            priority: 0.3,
+        },
+        {
             url: `${baseUrl}/atomic-clock/pre-register-terms`,
             lastModified: currentDate,
             changeFrequency: "yearly",

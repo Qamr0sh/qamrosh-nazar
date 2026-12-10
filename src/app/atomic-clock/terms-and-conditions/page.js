@@ -21,6 +21,12 @@ import {
 export const metadata = {
     title: 'Terms of Service - Atomic Clock',
     description: 'Professional terms of service and plan comparison matrix for Atomic Clock habit tracker, including EU DSA trader declaration.',
+    alternates: {
+        languages: {
+            en: 'https://www.qamroshnazar.com/atomic-clock/terms-and-conditions/',
+            ar: 'https://www.qamroshnazar.com/ar/atomic-clock/terms-and-conditions/',
+        },
+    },
 };
 
 export default function TermsAndConditions() {
@@ -66,7 +72,19 @@ export default function TermsAndConditions() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black font-semibold shadow-sm">
+                                EN
+                            </span>
+                            <Link
+                                href="/ar/atomic-clock/terms-and-conditions"
+                                className="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-colors"
+                                title="النسخة العربية"
+                            >
+                                العربية
+                            </Link>
+                        </div>
                         <Link
                             href="/atomic-clock/privacy-policy"
                             className="text-xs font-medium text-slate-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/5 transition-colors hidden sm:block"
@@ -526,6 +544,8 @@ export default function TermsAndConditions() {
                         <Link href="/atomic-clock" className="hover:text-white transition-colors">App Overview</Link>
                         <span className="text-white/20">•</span>
                         <Link href="/atomic-clock/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
+                        <span className="text-white/20">•</span>
+                        <Link href="/ar/atomic-clock/terms-and-conditions" className="hover:text-[#D4AF37] transition-colors">العربية (AR)</Link>
                         <span className="text-white/20">•</span>
                         <Link href="/atomic-clock/trader-status" className="text-[#D4AF37] hover:underline font-medium">Trader Status</Link>
                         <span className="text-white/20">•</span>
