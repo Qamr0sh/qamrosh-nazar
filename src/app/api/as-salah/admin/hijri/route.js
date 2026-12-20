@@ -92,6 +92,13 @@ export async function GET(request) {
   }
 }
 
+function shiftIsoDate(iso, deltaDays) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
 export async function PUT(request) {
   if (!isAdminAuthenticated(request)) return unauthorized();
 
@@ -173,10 +180,13 @@ export async function PUT(request) {
 
   const updatedAt = new Date().toISOString();
   const docId = buildHijriDocId(hijriYear, hijriMonth);
+  const autoCascade = body?.autoCascade !== false;
 
   try {
     const db = await getDb();
-    await db.collection(HIJRI_COLLECTION).updateOne(
+    const collection = db.collection(HIJRI_COLLECTION);
+
+    await collection.updateOne(
       { _id: docId },
       {
         $set: {
@@ -191,11 +201,71 @@ export async function PUT(request) {
       { upsert: true }
     );
 
+    const cascadedMonths = [];
+    if (autoCascade && defaultStart && hijriMonth < 12) {
+      let prevDefaultStart = defaultStart;
+      let prevDefaultDays = defaultDays;
+      const prevCountryState = {};
+      for (const [code, entry] of Object.entries(sanitizedCountries)) {
+        prevCountryState[code] = { start: entry.start, days: entry.days };
+      }
+
+      for (let nextMonth = hijriMonth + 1; nextMonth <= 12; nextMonth++) {
+        const nextDocId = buildHijriDocId(hijriYear, nextMonth);
+        const existing = await collection.findOne({ _id: nextDocId });
+
+        const nextDefaultStart = shiftIsoDate(prevDefaultStart, prevDefaultDays);
+        const nextDefaultDays = prevDefaultDays === 29 ? 30 : 29;
+        const nextCountries = { ...(existing?.countries || {}) };
+
+        for (const [code, prevEntry] of Object.entries(prevCountryState)) {
+          const existingCountry = nextCountries[code];
+          const computedStart = shiftIsoDate(prevEntry.start, prevEntry.days);
+          const computedDays = prevEntry.days === 29 ? 30 : 29;
+
+          if (existingCountry?.confirmed === true) {
+            // Preserve manually confirmed moon-sighting dates and cascade from them onward.
+            prevCountryState[code] = {
+              start: existingCountry.start,
+              days: Number(existingCountry.days) === 30 ? 30 : 29,
+            };
+          } else {
+            nextCountries[code] = {
+              start: computedStart,
+              days: computedDays,
+              confirmed: false,
+            };
+            prevCountryState[code] = { start: computedStart, days: computedDays };
+          }
+        }
+
+        await collection.updateOne(
+          { _id: nextDocId },
+          {
+            $set: {
+              hijriYear,
+              hijriMonth: nextMonth,
+              defaultStart: nextDefaultStart,
+              defaultDays: nextDefaultDays,
+              countries: nextCountries,
+              updatedAt,
+            },
+          },
+          { upsert: true }
+        );
+
+        prevDefaultStart = nextDefaultStart;
+        prevDefaultDays = nextDefaultDays;
+        cascadedMonths.push(nextMonth);
+      }
+    }
+
     return NextResponse.json(
       {
         ok: true,
         id: docId,
         updatedAt,
+        cascadedMonths,
       },
       { status: 200, headers: { ...SECURITY_HEADERS, 'Cache-Control': 'no-store' } }
     );

@@ -108,6 +108,7 @@ export default function AsSalahAdminPage() {
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
   const [newCountryCode, setNewCountryCode] = useState('');
   const [showAddCountry, setShowAddCountry] = useState(false);
+  const [autoCascade, setAutoCascade] = useState(true);
 
   const countryNames = useMemo(() => buildCountryNameMap(), []);
 
@@ -218,6 +219,7 @@ export default function AsSalahAdminPage() {
           defaultStart: activeMonth.defaultStart,
           defaultDays: Number(activeMonth.defaultDays),
           countries: activeMonth.countries || {},
+          autoCascade,
         }),
       });
       if (res.status === 401) {
@@ -229,10 +231,14 @@ export default function AsSalahAdminPage() {
         setStatusMsg({ type: 'error', text: data?.error || 'Failed to save month.' });
         return;
       }
-      updateActiveMonth((m) => ({ ...m, saved: true, updatedAt: data.updatedAt }));
+      const cascadedCount = Array.isArray(data?.cascadedMonths) ? data.cascadedMonths.length : 0;
+      await loadMonths(activeMonth.hijriYear);
       setStatusMsg({
         type: 'success',
-        text: `Saved ${activeMonth.name} ${activeMonth.hijriYear}H. Apps will update automatically.`,
+        text:
+          cascadedCount > 0
+            ? `Saved ${activeMonth.name} ${activeMonth.hijriYear}H and auto-adjusted ${cascadedCount} upcoming ${cascadedCount === 1 ? 'month' : 'months'}.`
+            : `Saved ${activeMonth.name} ${activeMonth.hijriYear}H. Apps will update automatically.`,
       });
     } catch {
       setStatusMsg({ type: 'error', text: 'Network error while saving.' });
@@ -492,15 +498,26 @@ export default function AsSalahAdminPage() {
                   : 'Not saved yet — click Save Changes below when ready.'}
               </p>
             </div>
-            <button
-              type="button"
-              disabled={saving || loading}
-              onClick={handleSaveMonth}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-bold text-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer"
-            >
-              <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : `Save ${activeMonth.name}`}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-xs text-[#A8B8BC] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoCascade}
+                  onChange={(e) => setAutoCascade(e.target.checked)}
+                  className="w-4 h-4 accent-[#D4AF37] cursor-pointer"
+                />
+                Auto-update upcoming months
+              </label>
+              <button
+                type="button"
+                disabled={saving || loading}
+                onClick={handleSaveMonth}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-bold text-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                {saving ? 'Saving...' : `Save ${activeMonth.name}`}
+              </button>
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4 items-end">
