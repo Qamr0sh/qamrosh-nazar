@@ -2,20 +2,23 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Calendar,
+  Check,
+  CheckCheck,
   CheckCircle2,
   KeyRound,
   LogOut,
+  Moon,
   Plus,
   RefreshCw,
+  RotateCcw,
   Save,
+  Search,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { DEFAULT_COUNTRIES, HIJRI_MONTHS } from '@/lib/hijriConstants';
 
 const API_BASE = '/api/as-salah/admin';
-
 const GREGORIAN_MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -57,35 +60,33 @@ function formatReadableDate(iso) {
 }
 
 function getCountryHijriStatus(startIso, days, monthName, hijriYear) {
-  if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) {
-    return null;
-  }
+  if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) return null;
   const now = new Date();
   const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const [y, m, d] = startIso.split('-').map(Number);
   const startUtc = Date.UTC(y, m - 1, d);
   const diffDays = Math.round((todayUtc - startUtc) / 86400000);
-  const endIso = shiftIsoDate(startIso, days);
+  const nextMonthStart = shiftIsoDate(startIso, days);
 
   if (diffDays >= 0 && diffDays < days) {
     return {
-      label: `Today: ${diffDays + 1} ${monthName} ${hijriYear}H`,
+      label: `Today: ${diffDays + 1} ${monthName}`,
       tone: 'active',
-      nextMonthStart: endIso,
+      nextMonthStart,
     };
   }
   if (diffDays < 0) {
     const away = -diffDays;
     return {
-      label: `Starts in ${away} ${away === 1 ? 'day' : 'days'}`,
+      label: `In ${away} ${away === 1 ? 'day' : 'days'}`,
       tone: 'upcoming',
-      nextMonthStart: endIso,
+      nextMonthStart,
     };
   }
   return {
-    label: `Ended (${days} days)`,
+    label: `Ended`,
     tone: 'ended',
-    nextMonthStart: endIso,
+    nextMonthStart,
   };
 }
 
@@ -102,13 +103,17 @@ export default function AsSalahAdminPage() {
 
   const [hijriYear, setHijriYear] = useState(1448);
   const [months, setMonths] = useState([]);
-  const [selectedMonth, setSelectedMonth] = useState(9);
+  const [selectedMonth, setSelectedMonth] = useState(7);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [dirtyMonths, setDirtyMonths] = useState({});
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
+  const [autoCascade, setAutoCascade] = useState(true);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [countryFilter, setCountryFilter] = useState('all'); // 'all' | 'confirmed' | 'expected' | 'diff'
   const [newCountryCode, setNewCountryCode] = useState('');
   const [showAddCountry, setShowAddCountry] = useState(false);
-  const [autoCascade, setAutoCascade] = useState(true);
 
   const countryNames = useMemo(() => buildCountryNameMap(), []);
 
@@ -139,6 +144,7 @@ export default function AsSalahAdminPage() {
         return;
       }
       setMonths(Array.isArray(data?.months) ? data.months : []);
+      setDirtyMonths({});
     } catch {
       setStatusMsg({ type: 'error', text: 'Network error while loading months.' });
     } finally {
@@ -174,6 +180,7 @@ export default function AsSalahAdminPage() {
     setMonths((prev) =>
       prev.map((m) => (Number(m.hijriMonth) === Number(selectedMonth) ? updater(m) : m))
     );
+    setDirtyMonths((prev) => ({ ...prev, [selectedMonth]: true }));
   }
 
   async function handleLogin(e) {
@@ -204,6 +211,7 @@ export default function AsSalahAdminPage() {
     await fetch(`${API_BASE}/logout/`, { method: 'POST' });
     setAuthenticated(false);
     setMonths([]);
+    setDirtyMonths({});
   }
 
   async function handleSaveMonth() {
@@ -238,7 +246,7 @@ export default function AsSalahAdminPage() {
         text:
           cascadedCount > 0
             ? `Saved ${activeMonth.name} ${activeMonth.hijriYear}H and auto-adjusted ${cascadedCount} upcoming ${cascadedCount === 1 ? 'month' : 'months'}.`
-            : `Saved ${activeMonth.name} ${activeMonth.hijriYear}H. Apps will update automatically.`,
+            : `Saved ${activeMonth.name} ${activeMonth.hijriYear}H. Apps sync automatically.`,
       });
     } catch {
       setStatusMsg({ type: 'error', text: 'Network error while saving.' });
@@ -265,14 +273,24 @@ export default function AsSalahAdminPage() {
     });
     setStatusMsg({
       type: 'success',
-      text: `Set all ${DEFAULT_COUNTRIES.length} countries to ${formatReadableDate(activeMonth.defaultStart)}. Remember to click Save.`,
+      text: `Updated all ${DEFAULT_COUNTRIES.length} countries to ${formatReadableDate(activeMonth.defaultStart)}. Press Save to publish.`,
+    });
+  }
+
+  function handleConfirmAll() {
+    updateActiveMonth((m) => {
+      const next = {};
+      for (const [code, entry] of Object.entries(m.countries || {})) {
+        next[code] = { ...entry, confirmed: true };
+      }
+      return { ...m, countries: next };
     });
   }
 
   function handleAddCountry() {
     const code = newCountryCode.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(code)) {
-      setStatusMsg({ type: 'error', text: 'Enter a 2-letter country code like NG, TR, or PK.' });
+      setStatusMsg({ type: 'error', text: 'Enter a valid 2-letter ISO code (e.g. MA, NG, ZA).' });
       return;
     }
     updateActiveMonth((m) => ({
@@ -312,28 +330,86 @@ export default function AsSalahAdminPage() {
     });
   }
 
+  const allCountryEntries = useMemo(() => {
+    return Object.entries(activeMonth.countries || {}).sort(([a], [b]) =>
+      (countryNames[a] || a).localeCompare(countryNames[b] || b)
+    );
+  }, [activeMonth.countries, countryNames]);
+
+  const filteredCountries = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allCountryEntries.filter(([code, entry]) => {
+      const name = (countryNames[code] || code).toLowerCase();
+      if (q && !name.includes(q) && !code.toLowerCase().includes(q)) return false;
+      if (countryFilter === 'confirmed') return Boolean(entry.confirmed);
+      if (countryFilter === 'expected') return !entry.confirmed;
+      if (countryFilter === 'diff') {
+        return (
+          entry.start !== activeMonth.defaultStart ||
+          Number(entry.days) !== Number(activeMonth.defaultDays)
+        );
+      }
+      return true;
+    });
+  }, [allCountryEntries, countryNames, searchQuery, countryFilter, activeMonth.defaultStart, activeMonth.defaultDays]);
+
+  const savedMonthsCount = useMemo(
+    () => months.filter((m) => m.saved).length,
+    [months]
+  );
+
+  const confirmedCount = useMemo(
+    () => allCountryEntries.filter(([, e]) => Boolean(e.confirmed)).length,
+    [allCountryEntries]
+  );
+
+  const diffCount = useMemo(
+    () =>
+      allCountryEntries.filter(
+        ([, e]) =>
+          e.start !== activeMonth.defaultStart ||
+          Number(e.days) !== Number(activeMonth.defaultDays)
+      ).length,
+    [allCountryEntries, activeMonth.defaultStart, activeMonth.defaultDays]
+  );
+
+  const isDirty = Boolean(dirtyMonths[selectedMonth]);
+  const nextMonthStart = activeMonth.defaultStart
+    ? shiftIsoDate(activeMonth.defaultStart, Number(activeMonth.defaultDays) || 29)
+    : '';
+
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-[#071418] text-[#F7F1E3] flex items-center justify-center p-6">
-        <p className="text-sm text-[#A8B8BC]">Checking session...</p>
+        <div className="flex items-center gap-3 text-sm text-[#A8B8BC]">
+          <Moon className="w-4 h-4 text-[#D4AF37] animate-pulse" />
+          Loading As-Salah Admin...
+        </div>
       </div>
     );
   }
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#071418] text-[#F7F1E3] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#071418] text-[#F7F1E3] flex items-center justify-center p-6 relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 25%, rgba(212,175,55,0.12), transparent 55%)',
+          }}
+        />
         <form
           onSubmit={handleLogin}
-          className="w-full max-w-md rounded-2xl border border-[#28434A] bg-[#0E2228] p-8 shadow-2xl space-y-6"
+          className="relative w-full max-w-md rounded-3xl border border-[#28434A] bg-[#0E2228]/95 backdrop-blur-xl p-8 shadow-2xl space-y-6"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">As-Salah Admin</h1>
-              <p className="text-xs text-[#A8B8BC]">Moon Sighting & Islamic Month Dates</p>
+              <h1 className="text-xl font-bold tracking-tight">As-Salah Control</h1>
+              <p className="text-xs text-[#A8B8BC]">Islamic Calendar & Moon Sighting Panel</p>
             </div>
           </div>
 
@@ -349,14 +425,14 @@ export default function AsSalahAdminPage() {
                 required
                 value={accessKey}
                 onChange={(e) => setAccessKey(e.target.value)}
-                placeholder="Paste your admin login key"
-                className="w-full rounded-xl border border-[#28434A] bg-[#071418] pl-10 pr-4 py-3 text-sm text-[#F7F1E3] placeholder:text-[#5B7076] focus:outline-none focus:border-[#D4AF37]"
+                placeholder="Paste your admin key"
+                className="w-full rounded-xl border border-[#28434A] bg-[#071418] pl-10 pr-4 py-3 text-sm text-[#F7F1E3] placeholder:text-[#5B7076] focus:outline-none focus:border-[#D4AF37] transition-colors"
               />
             </div>
           </div>
 
           {loginError && (
-            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+            <p className="text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-3.5 py-2.5">
               {loginError}
             </p>
           )}
@@ -364,32 +440,37 @@ export default function AsSalahAdminPage() {
           <button
             type="submit"
             disabled={loggingIn}
-            className="w-full rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-semibold text-sm py-3 transition-colors disabled:opacity-60 cursor-pointer"
+            className="w-full rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-bold text-sm py-3 transition-colors disabled:opacity-60 cursor-pointer"
           >
-            {loggingIn ? 'Signing in...' : 'Sign In'}
+            {loggingIn ? 'Verifying...' : 'Sign In'}
           </button>
         </form>
       </div>
     );
   }
 
-  const countryEntries = Object.entries(activeMonth.countries || {}).sort(([a], [b]) =>
-    (countryNames[a] || a).localeCompare(countryNames[b] || b)
-  );
-
   return (
-    <div className="min-h-screen bg-[#071418] text-[#F7F1E3] p-4 sm:p-8 pb-24">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Top Bar */}
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#28434A] pb-5">
+    <div className="min-h-screen bg-[#071418] text-[#F7F1E3] pb-20">
+      {/* Subtle Ambient Glow */}
+      <div
+        className="fixed inset-x-0 top-0 h-72 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 100% at 50% 0%, rgba(212,175,55,0.10), transparent 70%)',
+        }}
+      />
+
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#28434A]/80 bg-[#071418]/85 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
-              <Calendar className="w-5 h-5" />
+              <Moon className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Islamic Calendar Editor</h1>
-              <p className="text-xs text-[#A8B8BC]">
-                Pick a month, shift any country by -1 or +1 day, and press Save.
+              <h1 className="text-lg font-bold leading-tight">As-Salah Hijri Calendar</h1>
+              <p className="text-[11px] text-[#A8B8BC]">
+                Silent live sync to all As-Salah apps
               </p>
             </div>
           </div>
@@ -399,7 +480,7 @@ export default function AsSalahAdminPage() {
               aria-label="Hijri Year"
               value={hijriYear}
               onChange={(e) => setHijriYear(Number(e.target.value))}
-              className="rounded-lg border border-[#28434A] bg-[#0E2228] px-3 py-2 text-sm text-[#F7F1E3]"
+              className="rounded-xl border border-[#28434A] bg-[#0E2228] px-3 py-2 text-sm font-semibold text-[#F7F1E3] focus:outline-none focus:border-[#D4AF37]"
             >
               {[1447, 1448, 1449, 1450, 1451].map((yr) => (
                 <option key={yr} value={yr}>
@@ -410,30 +491,31 @@ export default function AsSalahAdminPage() {
             <button
               type="button"
               onClick={() => loadMonths(hijriYear)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37]/60 px-3 py-2 text-xs cursor-pointer"
-              title="Reload from database"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37]/60 px-3 py-2 text-xs font-medium cursor-pointer transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300 px-3 py-2 text-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-300 px-3 py-2 text-xs font-medium cursor-pointer transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <main className="relative max-w-6xl mx-auto px-4 sm:px-8 pt-6 space-y-6">
         {/* Status Banner */}
         {statusMsg.text && (
           <div
-            className={`rounded-xl border px-4 py-3 text-sm flex items-center gap-2 ${
+            className={`rounded-2xl border px-4 py-3 text-sm flex items-center gap-2.5 ${
               statusMsg.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-red-500/10 border-red-500/30 text-red-300'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                : 'bg-red-500/10 border-red-500/30 text-red-200'
             }`}
           >
             {statusMsg.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -441,20 +523,55 @@ export default function AsSalahAdminPage() {
           </div>
         )}
 
-        {/* Step 1: Choose Month */}
+        {/* Quick Overview Stats */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-[#28434A] bg-[#0E2228]/90 px-4 py-3.5">
+            <p className="text-[11px] uppercase tracking-wider text-[#A8B8BC]">Months Saved ({hijriYear}H)</p>
+            <p className="text-2xl font-bold mt-1 text-[#F7F1E3]">
+              {savedMonthsCount}
+              <span className="text-sm font-normal text-[#A8B8BC]"> / 12</span>
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#28434A] bg-[#0E2228]/90 px-4 py-3.5">
+            <p className="text-[11px] uppercase tracking-wider text-[#A8B8BC]">
+              Confirmed ({activeMonth.name})
+            </p>
+            <p className="text-2xl font-bold mt-1 text-emerald-300">
+              {confirmedCount}
+              <span className="text-sm font-normal text-[#A8B8BC]">
+                {' '}
+                / {allCountryEntries.length}
+              </span>
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#28434A] bg-[#0E2228]/90 px-4 py-3.5">
+            <p className="text-[11px] uppercase tracking-wider text-[#A8B8BC]">Next Month Begins</p>
+            <p className="text-lg font-bold mt-1.5 text-[#E6C86E]">
+              {nextMonthStart ? formatReadableDate(nextMonthStart) : 'Not set'}
+            </p>
+          </div>
+        </section>
+
+        {/* Month Grid Selector */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A8B8BC]">
-              Step 1 — Choose Month
+              1. Select Hijri Month
             </h2>
-            <span className="text-[11px] text-[#A8B8BC] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> Saved
+            <span className="text-[11px] text-[#A8B8BC] flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" /> Saved
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400" /> Unsaved
+              </span>
             </span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
             {HIJRI_MONTHS.map((m) => {
               const info = months.find((x) => Number(x.hijriMonth) === m.number);
               const active = selectedMonth === m.number;
+              const dirty = Boolean(dirtyMonths[m.number]);
               return (
                 <button
                   key={m.number}
@@ -463,21 +580,25 @@ export default function AsSalahAdminPage() {
                     setSelectedMonth(m.number);
                     setStatusMsg({ type: '', text: '' });
                   }}
-                  className={`shrink-0 rounded-xl px-3.5 py-2.5 text-left border transition-colors cursor-pointer ${
+                  className={`rounded-xl px-3 py-2.5 text-left border transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#D4AF37] text-[#071418] border-[#D4AF37] font-bold'
+                      ? 'bg-[#D4AF37] text-[#071418] border-[#D4AF37] shadow-lg shadow-[#D4AF37]/15'
                       : 'bg-[#0E2228] text-[#F7F1E3] border-[#28434A] hover:border-[#D4AF37]/50'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-xs">
-                    <span>
-                      {m.number}. {m.name}
-                    </span>
-                    {info?.saved && (
+                  <div className="flex items-center justify-between text-[10px] font-semibold opacity-75">
+                    <span>Month {m.number}</span>
+                    {dirty ? (
+                      <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved changes" />
+                    ) : info?.saved ? (
                       <span
                         className={`w-2 h-2 rounded-full ${active ? 'bg-[#071418]' : 'bg-emerald-400'}`}
+                        title="Saved in MongoDB"
                       />
-                    )}
+                    ) : null}
+                  </div>
+                  <div className={`text-xs sm:text-sm truncate mt-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
+                    {m.name}
                   </div>
                 </button>
               );
@@ -485,19 +606,33 @@ export default function AsSalahAdminPage() {
           </div>
         </section>
 
-        {/* Step 2: Set Main Date */}
-        <section className="rounded-2xl border border-[#28434A] bg-[#0E2228] p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        {/* Main Date Card */}
+        <section className="rounded-3xl border border-[#28434A] bg-[#0E2228] p-5 sm:p-6 space-y-5 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#28434A]/80 pb-4">
             <div>
-              <h2 className="text-base font-bold">
-                Step 2 — Main Date for {activeMonth.name} {activeMonth.hijriYear}H
-              </h2>
-              <p className="text-xs text-[#A8B8BC]">
-                {activeMonth.saved
-                  ? 'Saved in database.'
-                  : 'Not saved yet — click Save Changes below when ready.'}
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="text-lg font-bold">
+                  2. {activeMonth.name} {activeMonth.hijriYear}H
+                </h2>
+                {isDirty ? (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">
+                    Unsaved changes
+                  </span>
+                ) : activeMonth.saved ? (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                    Live
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-[#A8B8BC]">
+                    Draft
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#A8B8BC] mt-1">
+                Set the primary 1st day date and length. Countries not listed fall back to this date.
               </p>
             </div>
+
             <div className="flex flex-wrap items-center gap-3">
               <label className="inline-flex items-center gap-2 text-xs text-[#A8B8BC] cursor-pointer select-none">
                 <input
@@ -512,7 +647,7 @@ export default function AsSalahAdminPage() {
                 type="button"
                 disabled={saving || loading}
                 onClick={handleSaveMonth}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-bold text-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E6C86E] text-[#071418] font-bold text-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer shadow-md shadow-[#D4AF37]/20 transition-colors"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Saving...' : `Save ${activeMonth.name}`}
@@ -520,9 +655,9 @@ export default function AsSalahAdminPage() {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4 items-end">
+          <div className="grid md:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="block text-xs text-[#A8B8BC] mb-1.5">
+              <label className="block text-xs font-medium text-[#A8B8BC] mb-1.5">
                 1st Day of {activeMonth.name}
               </label>
               {(() => {
@@ -538,7 +673,7 @@ export default function AsSalahAdminPage() {
                           defaultStart: buildIsoDate(y, m, Number(e.target.value)),
                         }))
                       }
-                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm font-medium text-[#F7F1E3] focus:outline-none focus:border-[#D4AF37]"
                     >
                       {Array.from({ length: 31 }, (_, i) => i + 1).map((dayNum) => (
                         <option key={dayNum} value={dayNum}>
@@ -555,7 +690,7 @@ export default function AsSalahAdminPage() {
                           defaultStart: buildIsoDate(y, Number(e.target.value), d),
                         }))
                       }
-                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm font-medium text-[#F7F1E3] focus:outline-none focus:border-[#D4AF37]"
                     >
                       {GREGORIAN_MONTHS.map((label, idx) => (
                         <option key={label} value={idx + 1}>
@@ -572,7 +707,7 @@ export default function AsSalahAdminPage() {
                           defaultStart: buildIsoDate(Number(e.target.value), m, d),
                         }))
                       }
-                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm font-medium text-[#F7F1E3] focus:outline-none focus:border-[#D4AF37]"
                     >
                       {[2025, 2026, 2027, 2028, 2029, 2030].map((yr) => (
                         <option key={yr} value={yr}>
@@ -584,12 +719,12 @@ export default function AsSalahAdminPage() {
                 );
               })()}
               <p className="text-[11px] text-[#E6C86E] mt-1.5">
-                Selected: <strong>{formatReadableDate(activeMonth.defaultStart)}</strong>
+                <strong>{formatReadableDate(activeMonth.defaultStart)}</strong>
               </p>
             </div>
 
             <div>
-              <span className="block text-xs text-[#A8B8BC] mb-1.5">Month Length</span>
+              <span className="block text-xs font-medium text-[#A8B8BC] mb-1.5">Month Length</span>
               <div className="grid grid-cols-2 gap-2">
                 {[29, 30].map((d) => {
                   const selected = Number(activeMonth.defaultDays) === d;
@@ -598,7 +733,7 @@ export default function AsSalahAdminPage() {
                       key={d}
                       type="button"
                       onClick={() => updateActiveMonth((m) => ({ ...m, defaultDays: d }))}
-                      className={`rounded-xl py-2.5 text-sm font-semibold border cursor-pointer ${
+                      className={`rounded-xl py-2.5 text-sm font-semibold border cursor-pointer transition-colors ${
                         selected
                           ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37]'
                           : 'bg-[#071418] border-[#28434A] text-[#A8B8BC] hover:border-[#D4AF37]/40'
@@ -609,121 +744,197 @@ export default function AsSalahAdminPage() {
                   );
                 })}
               </div>
+              <p className="text-[11px] text-[#A8B8BC] mt-1.5">Standard lunar cycle</p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleApplyToAllCountries}
-              className="rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] text-xs font-semibold py-3 px-4 cursor-pointer"
-            >
-              Apply This Date to All Countries
-            </button>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={handleApplyToAllCountries}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] text-xs font-semibold py-2.5 px-4 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Apply Date to All Countries
+              </button>
+              <p className="text-[11px] text-[#A8B8BC] text-center">
+                Overwrites dates below with main date
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* Step 3: Per-Country Quick Shift */}
-        <section className="rounded-2xl border border-[#28434A] bg-[#0E2228] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Country Adjustments Card */}
+        <section className="rounded-3xl border border-[#28434A] bg-[#0E2228] p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold">Step 3 — Adjust Countries</h2>
+              <h2 className="text-lg font-bold">3. Per-Country Dates</h2>
               <p className="text-xs text-[#A8B8BC]">
-                Use <strong className="text-[#F7F1E3]">-1 day</strong> or{' '}
-                <strong className="text-[#F7F1E3]">+1 day</strong> for moon sighting differences.
+                Shift any country by <strong className="text-[#F7F1E3]">-1</strong> /{' '}
+                <strong className="text-[#F7F1E3]">+1 day</strong> for local moon sighting.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddCountry((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#28434A] bg-[#142E36] hover:border-[#D4AF37]/60 px-3 py-2 text-xs font-medium cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Country
-            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleConfirmAll}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 px-3 py-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                Confirm All
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAddCountry((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#28434A] bg-[#142E36] hover:border-[#D4AF37]/60 px-3 py-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Country
+              </button>
+            </div>
+          </div>
+
+          {/* Search & Filter Toolbar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-[#A8B8BC] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search country or code..."
+                className="w-full rounded-xl border border-[#28434A] bg-[#071418] pl-9 pr-3 py-2 text-xs text-[#F7F1E3] placeholder:text-[#5B7076] focus:outline-none focus:border-[#D4AF37]"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'all', label: `All (${allCountryEntries.length})` },
+                { id: 'confirmed', label: `Confirmed (${confirmedCount})` },
+                { id: 'expected', label: `Expected (${allCountryEntries.length - confirmedCount})` },
+                { id: 'diff', label: `Adjusted (${diffCount})` },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCountryFilter(tab.id)}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold border cursor-pointer transition-colors ${
+                    countryFilter === tab.id
+                      ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37]'
+                      : 'bg-[#071418] border-[#28434A] text-[#A8B8BC] hover:border-[#D4AF37]/40'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {showAddCountry && (
-            <div className="flex items-center gap-2 bg-[#071418] border border-[#28434A] rounded-xl p-3">
+            <div className="flex flex-wrap items-center gap-2 bg-[#071418] border border-[#28434A] rounded-2xl p-3">
               <input
                 type="text"
                 maxLength={2}
                 value={newCountryCode}
                 onChange={(e) => setNewCountryCode(e.target.value.toUpperCase())}
-                placeholder="Code (e.g. NG)"
-                className="w-32 rounded-lg border border-[#28434A] bg-[#0E2228] px-3 py-2 text-xs uppercase text-[#F7F1E3]"
+                placeholder="ISO code (e.g. MA)"
+                className="w-40 rounded-lg border border-[#28434A] bg-[#0E2228] px-3 py-2 text-xs uppercase text-[#F7F1E3]"
               />
               <button
                 type="button"
                 onClick={handleAddCountry}
-                className="rounded-lg bg-[#D4AF37] text-[#071418] font-semibold text-xs px-4 py-2 cursor-pointer"
+                className="rounded-lg bg-[#D4AF37] text-[#071418] font-bold text-xs px-4 py-2 cursor-pointer"
               >
-                Add
+                Add Country
               </button>
             </div>
           )}
 
-          {countryEntries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#28434A] p-8 text-center text-sm text-[#A8B8BC]">
-              No countries yet. Pick a date in Step 2 and click{' '}
-              <strong className="text-[#D4AF37]">Apply This Date to All Countries</strong>.
+          {filteredCountries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#28434A] p-8 text-center text-sm text-[#A8B8BC]">
+              {allCountryEntries.length === 0 ? (
+                <>
+                  No countries yet. Pick a date above and press{' '}
+                  <strong className="text-[#D4AF37]">Apply Date to All Countries</strong>.
+                </>
+              ) : (
+                'No countries match your search or filter.'
+              )}
             </div>
           ) : (
-            <div className="grid gap-2.5">
-              {countryEntries.map(([code, entry]) => {
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              {filteredCountries.map(([code, entry]) => {
                 const confirmed = Boolean(entry.confirmed);
                 const days = Number(entry.days) === 30 ? 30 : 29;
+                const differs =
+                  entry.start !== activeMonth.defaultStart ||
+                  days !== Number(activeMonth.defaultDays);
                 const hijriStatus = getCountryHijriStatus(
                   entry.start,
                   days,
                   activeMonth.name,
                   activeMonth.hijriYear
                 );
+
                 return (
                   <div
                     key={code}
-                    className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[#28434A] bg-[#071418]/70 px-4 py-3"
+                    className={`rounded-2xl border p-3.5 transition-colors space-y-3 ${
+                      differs
+                        ? 'border-[#D4AF37]/45 bg-[#142E36]/60'
+                        : 'border-[#28434A] bg-[#071418]/75'
+                    }`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37]">
-                          {code}
-                        </span>
-                        <span className="text-sm font-semibold truncate">
-                          {countryNames[code] || code}
-                        </span>
-                        {hijriStatus && (
-                          <span
-                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                              hijriStatus.tone === 'active'
-                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                                : hijriStatus.tone === 'upcoming'
-                                  ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#E6C86E]'
-                                  : 'bg-white/5 border-white/10 text-[#A8B8BC]'
-                            }`}
-                          >
-                            {hijriStatus.label}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#D4AF37]/15 text-[#D4AF37]">
+                            {code}
                           </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#A8B8BC] mt-1">
-                        1st: <span className="text-[#F7F1E3]">{formatReadableDate(entry.start)}</span>
-                        {hijriStatus && (
-                          <>
-                            {' · '}Next month:{' '}
-                            <span className="text-[#F7F1E3]">
-                              {formatReadableDate(hijriStatus.nextMonthStart)}
+                          <span className="text-sm font-semibold truncate">
+                            {countryNames[code] || code}
+                          </span>
+                          {hijriStatus && (
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                                hijriStatus.tone === 'active'
+                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                  : hijriStatus.tone === 'upcoming'
+                                    ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#E6C86E]'
+                                    : 'bg-white/5 border-white/10 text-[#A8B8BC]'
+                              }`}
+                            >
+                              {hijriStatus.label}
                             </span>
-                          </>
-                        )}
-                      </p>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#A8B8BC] mt-1">
+                          Starts <span className="text-[#F7F1E3] font-medium">{formatReadableDate(entry.start)}</span>
+                          {hijriStatus && (
+                            <>
+                              {' · '}Next: <span className="text-[#F7F1E3]">{formatReadableDate(hijriStatus.nextMonthStart)}</span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCountry(code)}
+                        className="text-red-400/60 hover:text-red-300 p-1 rounded-lg hover:bg-red-500/10 cursor-pointer transition-colors"
+                        title={`Remove ${code}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() =>
                           handleUpdateCountry(code, 'start', shiftIsoDate(entry.start, -1))
                         }
-                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
                       >
                         -1 day
                       </button>
@@ -732,41 +943,30 @@ export default function AsSalahAdminPage() {
                         onClick={() =>
                           handleUpdateCountry(code, 'start', shiftIsoDate(entry.start, 1))
                         }
-                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
                       >
                         +1 day
                       </button>
-
                       <button
                         type="button"
                         onClick={() =>
                           handleUpdateCountry(code, 'days', days === 29 ? 30 : 29)
                         }
-                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs cursor-pointer"
-                        title="Toggle 29 / 30 days"
+                        className="rounded-lg border border-[#28434A] bg-[#0E2228] hover:border-[#D4AF37] px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors"
                       >
                         {days} days
                       </button>
-
                       <button
                         type="button"
                         onClick={() => handleUpdateCountry(code, 'confirmed', !confirmed)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                        className={`ml-auto inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                           confirmed
                             ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                            : 'bg-[#0E2228] border-[#28434A] text-[#A8B8BC]'
+                            : 'bg-[#0E2228] border-[#28434A] text-[#A8B8BC] hover:border-[#D4AF37]/40'
                         }`}
                       >
+                        {confirmed && <Check className="w-3 h-3" />}
                         {confirmed ? 'Confirmed' : 'Expected'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCountry(code)}
-                        className="text-red-400/70 hover:text-red-300 p-1.5 cursor-pointer"
-                        title={`Remove ${code}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -775,7 +975,7 @@ export default function AsSalahAdminPage() {
             </div>
           )}
         </section>
-      </div>
+      </main>
     </div>
   );
 }
