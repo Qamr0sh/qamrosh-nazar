@@ -1,0 +1,31 @@
+{
+  "hijriYear": 1448,
+  "defaultStart": "2027-02-08",
+  "defaultDays": 29,
+  "updatedAt": "2026-12-20T00:00:00Z",
+  "note": "Initial astronomical projections (Umm al-Qura / expected regional sightings). Update confirmed=true on 29 Shaban 1448H.",
+  "countries": {
+    "SA": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "AE": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "QA": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "KW": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "BH": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "OM": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "EG": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "JO": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "TR": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "MY": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "ID": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "SG": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "PK": { "start": "2027-02-09", "days": 29, "confirmed": false },
+    "IN": { "start": "2027-02-09", "days": 29, "confirmed": false },
+    "BD": { "start": "2027-02-09", "days": 29, "confirmed": false },
+    "GB": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "US": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "CA": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "AU": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "DE": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "FR": { "start": "2027-02-08", "days": 29, "confirmed": false },
+    "NL": { "start": "2027-02-08", "days": 29, "confirmed": false }
+  }
+}
