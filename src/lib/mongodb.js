@@ -15,7 +15,12 @@ export async function getDb() {
       maxPoolSize: 5,
       serverSelectionTimeoutMS: 5000,
     });
-    clientPromise = client.connect();
+    clientPromise = client.connect().catch((err) => {
+      // Clear cached promise so subsequent requests can retry after a transient failure.
+      clientPromise = undefined;
+      globalThis._asSalahMongoClientPromise = undefined;
+      throw err;
+    });
     globalThis._asSalahMongoClientPromise = clientPromise;
   }
 
