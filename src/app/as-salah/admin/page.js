@@ -36,6 +36,39 @@ function formatReadableDate(iso) {
   });
 }
 
+function getCountryHijriStatus(startIso, days, monthName, hijriYear) {
+  if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) {
+    return null;
+  }
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const [y, m, d] = startIso.split('-').map(Number);
+  const startUtc = Date.UTC(y, m - 1, d);
+  const diffDays = Math.round((todayUtc - startUtc) / 86400000);
+  const endIso = shiftIsoDate(startIso, days);
+
+  if (diffDays >= 0 && diffDays < days) {
+    return {
+      label: `Today: ${diffDays + 1} ${monthName} ${hijriYear}H`,
+      tone: 'active',
+      nextMonthStart: endIso,
+    };
+  }
+  if (diffDays < 0) {
+    const away = -diffDays;
+    return {
+      label: `Starts in ${away} ${away === 1 ? 'day' : 'days'}`,
+      tone: 'upcoming',
+      nextMonthStart: endIso,
+    };
+  }
+  return {
+    label: `Ended (${days} days)`,
+    tone: 'ended',
+    nextMonthStart: endIso,
+  };
+}
+
 function buildCountryNameMap() {
   return Object.fromEntries(DEFAULT_COUNTRIES.map((c) => [c.code, c.name]));
 }
@@ -548,22 +581,49 @@ export default function AsSalahAdminPage() {
               {countryEntries.map(([code, entry]) => {
                 const confirmed = Boolean(entry.confirmed);
                 const days = Number(entry.days) === 30 ? 30 : 29;
+                const hijriStatus = getCountryHijriStatus(
+                  entry.start,
+                  days,
+                  activeMonth.name,
+                  activeMonth.hijriYear
+                );
                 return (
                   <div
                     key={code}
                     className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[#28434A] bg-[#071418]/70 px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37]">
                           {code}
                         </span>
                         <span className="text-sm font-semibold truncate">
                           {countryNames[code] || code}
                         </span>
+                        {hijriStatus && (
+                          <span
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                              hijriStatus.tone === 'active'
+                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                : hijriStatus.tone === 'upcoming'
+                                  ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#E6C86E]'
+                                  : 'bg-white/5 border-white/10 text-[#A8B8BC]'
+                            }`}
+                          >
+                            {hijriStatus.label}
+                          </span>
+                        )}
                       </div>
-                      <p className="text-xs text-[#A8B8BC] mt-0.5">
-                        Starts: <span className="text-[#F7F1E3]">{formatReadableDate(entry.start)}</span>
+                      <p className="text-xs text-[#A8B8BC] mt-1">
+                        1st: <span className="text-[#F7F1E3]">{formatReadableDate(entry.start)}</span>
+                        {hijriStatus && (
+                          <>
+                            {' · '}Next month:{' '}
+                            <span className="text-[#F7F1E3]">
+                              {formatReadableDate(hijriStatus.nextMonthStart)}
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
 
