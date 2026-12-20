@@ -16,6 +16,26 @@ import { DEFAULT_COUNTRIES, HIJRI_MONTHS } from '@/lib/hijriConstants';
 
 const API_BASE = '/api/as-salah/admin';
 
+const GREGORIAN_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+function parseIsoParts(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const now = new Date();
+    return { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate() };
+  }
+  const [y, m, d] = iso.split('-').map(Number);
+  return { y, m, d };
+}
+
+function buildIsoDate(y, m, d) {
+  const maxDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const safeDay = Math.min(Math.max(1, d), maxDay);
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+}
+
 function shiftIsoDate(iso, deltaDays) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const [y, m, d] = iso.split('-').map(Number);
@@ -488,14 +508,67 @@ export default function AsSalahAdminPage() {
               <label className="block text-xs text-[#A8B8BC] mb-1.5">
                 1st Day of {activeMonth.name}
               </label>
-              <input
-                type="date"
-                value={activeMonth.defaultStart || ''}
-                onChange={(e) =>
-                  updateActiveMonth((m) => ({ ...m, defaultStart: e.target.value }))
-                }
-                className="w-full rounded-xl border border-[#28434A] bg-[#071418] px-3 py-2.5 text-sm text-[#F7F1E3]"
-              />
+              {(() => {
+                const { y, m, d } = parseIsoParts(activeMonth.defaultStart);
+                return (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <select
+                      aria-label="Day"
+                      value={activeMonth.defaultStart ? d : 1}
+                      onChange={(e) =>
+                        updateActiveMonth((prev) => ({
+                          ...prev,
+                          defaultStart: buildIsoDate(y, m, Number(e.target.value)),
+                        }))
+                      }
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                    >
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((dayNum) => (
+                        <option key={dayNum} value={dayNum}>
+                          {dayNum}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Month"
+                      value={activeMonth.defaultStart ? m : 1}
+                      onChange={(e) =>
+                        updateActiveMonth((prev) => ({
+                          ...prev,
+                          defaultStart: buildIsoDate(y, Number(e.target.value), d),
+                        }))
+                      }
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                    >
+                      {GREGORIAN_MONTHS.map((label, idx) => (
+                        <option key={label} value={idx + 1}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Year"
+                      value={activeMonth.defaultStart ? y : 2026}
+                      onChange={(e) =>
+                        updateActiveMonth((prev) => ({
+                          ...prev,
+                          defaultStart: buildIsoDate(Number(e.target.value), m, d),
+                        }))
+                      }
+                      className="rounded-xl border border-[#28434A] bg-[#071418] px-2 py-2.5 text-sm text-[#F7F1E3]"
+                    >
+                      {[2025, 2026, 2027, 2028, 2029, 2030].map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })()}
+              <p className="text-[11px] text-[#E6C86E] mt-1.5">
+                Selected: <strong>{formatReadableDate(activeMonth.defaultStart)}</strong>
+              </p>
             </div>
 
             <div>
